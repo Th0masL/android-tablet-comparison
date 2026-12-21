@@ -72,9 +72,9 @@ assert.throws(()=>reviewQueue([reviewed],'2025-02-30'));
 assert.throws(()=>reviewQueue([reviewed],'2025-02-28',['bad']));
 assert.throws(()=>reviewQueue([reviewed],'2025-02-28',['links'],-1));
 const {rankTablet,rankProfiles,rankLabels}=require('../catalog.js');
-const best={score:12000,euros:100,ppi:300,hz:120,battery:10000,watts:65,weight:300,
+const best={unlockStatus:'Documented',score:12000,euros:100,ppi:300,hz:120,battery:10000,watts:65,weight:300,
   wildLifeExtreme:8000,measuredNits:1000,wifiMinutes:1440,panel:'oled',type:'Official',linux:'Desktop',pen:'Yes',videoOut:'Yes'};
-assert.equal(Object.keys(rankProfiles).length,8);
+assert.equal(Object.keys(rankProfiles).length,9);
 for(const weights of Object.values(rankProfiles)){
   assert.equal(weights.length,rankLabels.length);
   assert.equal(weights.reduce((a,b)=>a+b),100);
@@ -104,3 +104,14 @@ assert.equal(rankTablet({...best,watts:null},equal,72,6).coverage,93.8);
 assert.equal(rankTablet({...best,euros:1200},equal,0,6).points,75);
 assert.equal(rankTablet({...best,score:5500},[1,0,0,0,0,0,0,0],0,7).points,50);
 console.log('Validated',tablets.length,'tablets, updated',data.updated);
+
+assert.equal(rankTablet({...best,unlockStatus:'Conditional'},rankProfiles.Longevity,72,6).points,90);
+assert.equal(rankTablet({...best,unlockStatus:'Inconclusive'},rankProfiles.Longevity,72,6).coverage,80);
+const checked={...example,fieldChecked:{chip:data.updated},runs:[['555',1234]]};
+validateCatalog({...data,tablets:[checked]});
+for(const patch of [{fieldChecked:{typo:data.updated}},{fieldChecked:{chip:'2099-12-01'}},{end:'2020',supportUrl:'https://example.org'}]){
+  assert.throws(()=>validateCatalog({...data,tablets:[{...checked,...patch}]}));
+}
+assert.throws(()=>validateCatalog({...data,tablets:[checked,{...checked,name:'Sample',id:'sample'}]}),/duplicate runs ID/);
+const eu=tablets.find(t=>t.duration && t.euUrl && t.supportUrl===t.euUrl);
+assert.throws(()=>validateCatalog({...data,tablets:[{...eu,duration:'99 years'}]}),/EU update term/);

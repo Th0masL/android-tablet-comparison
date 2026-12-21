@@ -14,6 +14,7 @@ function validateCatalog(data) {
   if (!validDate || !Array.isArray(data.tablets) || !data.tablets.length)
     throw new Error('Expected an update date and a non-empty tablets array');
 
+  const runIds={runs:new Set(),runs7:new Set()};
   const ids = new Set(), names = new Set();
   const links = new Set(['spec','guide','url','thread','policy','ubuntu','firmwarePolicy']);
   const required = ['id','name','launch','ram','storage','chip','rom','unlock','end','price','spec'];
@@ -37,7 +38,14 @@ function validateCatalog(data) {
     for (const key of ['ram','storage']) check(/^\d+(?:\/\d+)*$/.test(t[key]),key);
     for (const [key,value] of Object.entries(t)) {
       if (key==='size') continue;
-      if (key==='verified') {
+      if(key==='fieldChecked'){
+        check(value && typeof value==='object' && !Array.isArray(value),key);
+        for(const [field,date] of Object.entries(value)){
+          check(!['id','verified','fieldChecked'].includes(field) && Object.hasOwn(t,field) && t[field]!=null &&
+            calendarDate(date) && date<=data.updated,'fieldChecked.'+field);
+        }
+      }
+      else if (key==='verified') {
         check(value && typeof value==='object' && !Array.isArray(value),'verified');
         for (const [category,date] of Object.entries(value)) {
           check(Object.hasOwn(reviewDays,category) && calendarDate(date) && date<=data.updated,'verified.'+category);
@@ -69,6 +77,17 @@ function validateCatalog(data) {
     const labelFields=['euModel','euUrl','euHours','euYears','energyClass','dropClass','ipRating','replaceable'];
     if(labelFields.some(key=>key in t)){
       check(labelFields.every(key=>t[key]) && t.cycles && t.repairClass,'complete EU label');
+    }
+    for(const key of ['runs','runs7']){
+      for(const [id] of t[key]||[]){
+        check(!runIds[key].has(id),'duplicate '+key+' ID '+id);
+        runIds[key].add(id);
+      }
+    }
+    const endYear=t.end.match(/20\d\d/);
+    if(endYear) check(Number(endYear[0])>=Number(t.launch.match(/20\d\d/)[0]),'deadline before launch year');
+    if(t.duration && t.euUrl && t.supportUrl===t.euUrl){
+      check(t.duration===t.euYears+' years','EU update term mismatch');
     }
     check(!t.testConfig || t.testUrl,'test configuration');
     check(!t.playListed || t.model,'model number');
@@ -159,8 +178,11 @@ const rankProfiles = {
   'Open-source friendly': [10,10,10, 0, 0, 0,70, 0, 0, 0, 0, 0],
   'Travel and portability':[5, 5,10,10,10,45, 0, 0, 0, 0,15, 0]
 };
+// Preserve positional weights from existing links and presets.
+for(const weights of Object.values(rankProfiles)) weights.push(0);
+rankProfiles.Longevity=[0,50,0,0,0,0,30,0,0,0,0,0,20];
 const rankLabels=['Performance','Security support','Price','Display','Battery','Portability','LineageOS & Linux','Pen & video out',
-  'GPU (Wild Life Extreme)','Lab brightness','Wi-Fi browsing','OLED preference'];
+  'GPU (Wild Life Extreme)','Lab brightness','Wi-Fi browsing','OLED preference','Bootloader'];
 
 // Fixed scales keep the same tablet comparable across different shortlists.
 function rankTablet(t,weights,months,version,useOffers=false){
@@ -186,7 +208,9 @@ function rankTablet(t,weights,months,version,useOffers=false){
     [numeric('3DMark Wild Life Extreme / 8000',t.wildLifeExtreme,'',0,8000)],
     [numeric('Measured maximum / 1000',t.measuredNits,' nits',0,1000)],
     [numeric('Wi-Fi browsing / 24 hours',t.wifiMinutes,' min',0,1440)],
-    [metric('OLED panel',t.displayKind||'Unknown',t.panel?Number(t.panel==='oled'):null)]
+    [metric('OLED panel',t.displayKind||'Unknown',t.panel?Number(t.panel==='oled'):null)],
+    [metric('Bootloader',t.unlockStatus||'Unknown',
+      ({Documented:1,Conditional:0.5,Restricted:0})[t.unlockStatus]??null)]
   ];
   let points=0, coverage=0, estimated=0;
   const parts=groups.map((metrics,i)=>{

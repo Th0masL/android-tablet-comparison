@@ -274,3 +274,24 @@ form:has(#more[aria-expanded=false]) .secondary{display:none}
 .gb[data-evidence="Runs"] small,.gb[data-evidence="Review"] small{color:var(--color-primary)}
 .estimate,.gb[data-evidence="Estimate"] small{color:light-dark(#894400,#ffd180)}
 .term{color:var(--ink)}
+
+#near,#insights{padding:8px 14px;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+#near div,#conditions,#metrics,#insights label{margin:8px 0}
+#insights label{display:block}
+#inspect{max-width:100%}
+#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px 20px}
+#metrics meter{display:block;width:100%}
+#comparison{inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0}
+#comparison[open]{display:flex;flex-direction:column}
+#comparison .scroll{flex:1;max-height:none}
+#comparison .bar{flex-wrap:wrap;gap:8px}
+#side tr:first-child>*{position:sticky;top:0;background:var(--paper);z-index:3}
+#side tr:first-child th{z-index:4}
+#side .different th{box-shadow:inset 4px 0 var(--color-accent),1px 0 var(--rule)}
+#side .different:not(:first-child) td{background:var(--color-surface-subtle)}
+@media(max-width:640px){
+  #side{table-layout:fixed;width:max(100%,calc(25vw + var(--devices) * 37.5vw))}
+  #side th{width:25vw;white-space:normal;font-size:11px}
+  #side td,#side th{min-width:0;padding:7px 5px}
+  #side td{font-size:12px}
+}

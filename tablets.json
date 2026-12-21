@@ -13489,7 +13489,16 @@
         "manufacturerSupport": "2026-12-20",
         "specifications": "2026-12-20"
       },
-      "unlockStatus": "Inconclusive"
+      "unlockStatus": "Inconclusive",
+      "reviews": [
+        [
+          "https://www.smartzone.de/teclast-artpad-pro-im-test/",
+          765
+        ]
+      ],
+      "fieldChecked": {
+        "reviews": "2026-12-21"
+      }
     },
     {
       "name": "Cubot Tab KingKong 2",
@@ -21465,7 +21474,16 @@
       },
       "duration": "5 years",
       "supportUrl": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2413709_EN.pdf#page=1",
-      "scope": "EU product sheet"
+      "scope": "EU product sheet",
+      "reviews": [
+        [
+          "https://www.smartzone.de/teclast-artpad-pro-im-test/",
+          1795
+        ]
+      ],
+      "fieldChecked": {
+        "reviews": "2026-12-21"
+      }
     },
     {
       "id": "tab-alldocube-iplay-70-mini-pro",
@@ -23414,7 +23432,8 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "alternativeOS": "2026-12-21",
-        "lineageOS": "2026-12-21"
+        "lineageOS": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "testUrl": "https://www.notebookcheck.net/Samsung-Galaxy-Tab-S9-5G-tablet-review-Powerful-all-rounder-with-OLED.758432.0.html",
       "testConfig": "5G · 256 GB",
@@ -23432,7 +23451,11 @@
       "testLinks": {
         "labGb6": "https://www.notebookcheck.net/Samsung-Galaxy-Tab-S9-FE-Tablet-in-review-The-gap-filler.773176.0.html"
       },
-      "storageType": "UFS 4.0 (256 GB tested)"
+      "storageType": "UFS 4.0 (256 GB tested)",
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "gts9pwifi",
@@ -23615,7 +23638,8 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "alternativeOS": "2026-12-21",
-        "lineageOS": "2026-12-21"
+        "lineageOS": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "testUrl": "https://www.notebookcheck.net/Samsung-Galaxy-Tab-S9-Plus-5G-review-Expensive-high-quality-12-4-inch-tablet.759099.0.html",
       "testConfig": "5G · 256 GB",
@@ -23633,7 +23657,11 @@
       "testLinks": {
         "labGb6": "https://www.notebookcheck.net/Samsung-Galaxy-Tab-S9-FE-Plus-in-review-Waterproof-XXL-tablet-with-S-Pen-and-a-bright-display.771467.0.html"
       },
-      "storageType": "UFS 4.0 (256 GB tested)"
+      "storageType": "UFS 4.0 (256 GB tested)",
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "gts9uwifi",
@@ -23814,7 +23842,8 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "alternativeOS": "2026-12-21",
-        "lineageOS": "2026-12-21"
+        "lineageOS": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "testUrl": "https://www.notebookcheck.net/Samsung-Galaxy-Tab-S9-Ultra-review-Excellent-tablet-with-wow-factor-remedies-a-weakness.754093.0.html",
       "testConfig": "5G · 512 GB",
@@ -23836,7 +23865,11 @@
           "1017696",
           5270
         ]
-      ]
+      ],
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "gts9fewifi",
@@ -23896,7 +23929,8 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "alternativeOS": "2026-12-21",
-        "lineageOS": "2026-12-21"
+        "lineageOS": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "testUrl": "https://www.notebookcheck.net/Samsung-Galaxy-Tab-S9-FE-Tablet-in-review-The-gap-filler.773176.0.html",
       "testConfig": "Wi-Fi · 128 GB",
@@ -23914,7 +23948,11 @@
       "storageType": "UFS 2.2 (128 GB tested)",
       "project": "Termux · PRoot",
       "projectUrl": "https://github.com/termux/proot/issues/420",
-      "projectNote": "SM-X510 owner reports a previously working Android-hosted environment. PRoot 5.1.107.99 crashed on One UI 8.5. The maintainer reports a fix in 5.1.107.100. No native boot demonstrated."
+      "projectNote": "SM-X510 owner reports a previously working Android-hosted environment. PRoot 5.1.107.99 crashed on One UI 8.5. The maintainer reports a fix in 5.1.107.100. No native boot demonstrated.",
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "gts9fe",
@@ -23971,7 +24009,8 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "alternativeOS": "2026-12-21",
-        "lineageOS": "2026-12-21"
+        "lineageOS": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "benchmarkModel": "SM-X516B",
       "runs": [
@@ -24005,7 +24044,11 @@
           "989085",
           2873
         ]
-      ]
+      ],
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "gts9fepwifi",
@@ -24062,7 +24105,8 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "alternativeOS": "2026-12-21",
-        "lineageOS": "2026-12-21"
+        "lineageOS": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "testUrl": "https://www.notebookcheck.net/Samsung-Galaxy-Tab-S9-FE-Plus-in-review-Waterproof-XXL-tablet-with-S-Pen-and-a-bright-display.771467.0.html",
       "testConfig": "Wi-Fi · 128 GB",
@@ -24076,7 +24120,11 @@
       "wildLifeExtreme": 845,
       "pcmarkWork3": 11637,
       "measuredNits": 790,
-      "wifiMinutes": 947
+      "wifiMinutes": 947,
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "gts9fep",
@@ -24133,7 +24181,8 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "alternativeOS": "2026-12-21",
-        "lineageOS": "2026-12-21"
+        "lineageOS": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "benchmarkModel": "SM-X616B",
       "runs": [
@@ -24167,7 +24216,11 @@
           "848618",
           2977
         ]
-      ]
+      ],
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "gta9wifi",
@@ -24621,7 +24674,8 @@
       "verified": {
         "alternativeOS": "2026-12-21",
         "lineageOS": "2026-12-21",
-        "manufacturerSupport": "2026-12-21"
+        "manufacturerSupport": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "benchmarkModel7": "OPD2203",
       "runs7": [
@@ -24629,7 +24683,11 @@
           "1078950",
           4452
         ]
-      ]
+      ],
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "tab-oneplus-pad-go-lte",
@@ -24677,7 +24735,8 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "alternativeOS": "2026-12-21",
-        "lineageOS": "2026-12-21"
+        "lineageOS": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "modelUrl": "https://github.com/KHwang9883/MobileModels/blob/master/brands/oneplus_en.md",
       "project": "Droidspaces",
@@ -24697,7 +24756,11 @@
           "5180913",
           1774
         ]
-      ]
+      ],
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "tab-oneplus-pad-go-wifi",
@@ -24740,7 +24803,8 @@
       "verified": {
         "alternativeOS": "2026-12-21",
         "lineageOS": "2026-12-21",
-        "manufacturerSupport": "2026-12-21"
+        "manufacturerSupport": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "model": "OPD2305",
       "modelUrl": "https://github.com/KHwang9883/MobileModels/blob/master/brands/oneplus_en.md",
@@ -24764,7 +24828,11 @@
           "3298700",
           1429
         ]
-      ]
+      ],
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "xun",
@@ -24913,7 +24981,8 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "lineageOS": "2026-12-21",
-        "alternativeOS": "2026-12-21"
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "priceMarket": "DE · with keyboard and pen",
       "priceUrl": "https://www.computerbase.de/artikel/tablets/lenovo-tab-extreme-test.84999/",
@@ -24941,6 +25010,10 @@
       "wildLife": 7643,
       "testLinks": {
         "wildLife": "https://www.tomshw.it/smartphone/lenovo-tab-extreme-recensione"
+      },
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
       }
     },
     {
@@ -25078,13 +25151,18 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "lineageOS": "2026-12-21",
-        "alternativeOS": "2026-12-21"
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "enterpriseEnd": "Mar 2027",
       "enterpriseUrl": "https://androidenterprisepartners.withgoogle.com/devices/Lenovo%20Tab%20Extreme/",
       "refs": [
         "https://psref.lenovo.com/Detail/tab_extreme?M=ZACE0004FR"
-      ]
+      ],
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "tab-lenovo-tb310xu",
@@ -25125,7 +25203,8 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "lineageOS": "2026-12-21",
-        "alternativeOS": "2026-12-21"
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "refs": [
         "https://psref.lenovo.com/Detail/Tab_M9?M=ZAC60015IN",
@@ -25143,7 +25222,11 @@
           "560453",
           1506
         ]
-      ]
+      ],
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "tab-lenovo-tb370fu",
@@ -25340,7 +25423,7 @@
       "end": "Jun 2025",
       "scope": "Lenovo · TB128FU",
       "supportUrl": "https://support.lenovo.com/us/en/solutions/ht501098",
-      "rom": "Unknown",
+      "rom": "Development · LineageOS 24 sources only",
       "unlock": "Unverified",
       "brightness": "400 typical",
       "gps": "Yes",
@@ -25370,7 +25453,6 @@
         "https://github.com/lenovo-sm6225-devs",
         "https://pkgs.nura.eco/package/v25.12/postmarketos/aarch64/device-lenovo-tb128fu",
         "https://gitlab.com/postmarketOS/pmaports/-/merge_requests/4162",
-        "https://github.com/michielryvers/lineage-tb128fu",
         "https://wiki.nura.eco/wiki/Lenovo_Xiaoxin_Pad_2022_(lenovo-tb128fu)"
       ],
       "note": "TB128FU also identifies the 2022 Xiaoxin Pad used for postmarketOS testing. The LineageOS 23.2 author flags touchscreen revisions. The separate 24.0 project publishes source only. Neither port is confirmed for this 2023 variant.",
@@ -25378,11 +25460,17 @@
       "playListed": true,
       "verified": {
         "manufacturerSupport": "2026-12-21",
-        "bootloader": "2026-12-21"
+        "bootloader": "2026-12-21",
+        "lineageOS": "2026-12-21"
       },
       "thread": "https://4pda.to/forum/index.php?showtopic=1059194&p=143394074&view=findpost",
       "linkLabel": "4PDA · RU",
-      "unlockStatus": "Inconclusive"
+      "unlockStatus": "Inconclusive",
+      "url": "https://github.com/michielryvers/lineage-tb128fu",
+      "fieldChecked": {
+        "rom": "2026-12-21",
+        "url": "2026-12-21"
+      }
     },
     {
       "id": "tab-honor-pad-x9-wifi",
@@ -26556,7 +26644,8 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "lineageOS": "2026-12-21",
-        "alternativeOS": "2026-12-21"
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "euUrl": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2303448_EN.pdf#page=1",
       "euHours": 87,
@@ -26572,7 +26661,11 @@
           "808489",
           2030
         ]
-      ]
+      ],
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "tab-oukitel-okt3",
@@ -26988,7 +27081,12 @@
       "verified": {
         "alternativeOS": "2026-12-21",
         "lineageOS": "2026-12-21",
-        "manufacturerSupport": "2026-12-21"
+        "manufacturerSupport": "2026-12-21",
+        "bootloader": "2026-12-21"
+      },
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
       }
     },
     {
@@ -27050,7 +27148,8 @@
       "verified": {
         "alternativeOS": "2026-12-21",
         "lineageOS": "2026-12-21",
-        "manufacturerSupport": "2026-12-21"
+        "manufacturerSupport": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "runs7": [
         [
@@ -27061,7 +27160,11 @@
           "950670",
           3151
         ]
-      ]
+      ],
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "tab-oneplus-pad-go-2r-opd2607",
@@ -27101,7 +27204,12 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "lineageOS": "2026-12-21",
-        "alternativeOS": "2026-12-21"
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
+      },
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
       }
     },
     {
@@ -27142,7 +27250,8 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "lineageOS": "2026-12-21",
-        "alternativeOS": "2026-12-21"
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
       },
       "benchmarkModel": "OPD2608",
       "runs": [
@@ -27160,7 +27269,11 @@
           "1132968",
           2004
         ]
-      ]
+      ],
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
+      }
     },
     {
       "id": "tab-oneplus-pad-go-2r-opd2621",
@@ -27198,7 +27311,12 @@
       "verified": {
         "manufacturerSupport": "2026-12-21",
         "lineageOS": "2026-12-21",
-        "alternativeOS": "2026-12-21"
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
+      },
+      "unlockStatus": "Inconclusive",
+      "fieldChecked": {
+        "unlockStatus": "2026-12-21"
       }
     },
     {
@@ -30744,7 +30862,22 @@
       "supportUrl": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2484224_EN.pdf#page=1",
       "scope": "EU product sheet",
       "gpu": "Mali-G57 MC2",
-      "jack": "No"
+      "jack": "No",
+      "benchmarkModel": "ZENO 10",
+      "runs": [
+        [
+          "19611541",
+          1797
+        ],
+        [
+          "19611542",
+          1809
+        ]
+      ],
+      "fieldChecked": {
+        "runs": "2026-12-21",
+        "benchmarkModel": "2026-12-21"
+      }
     },
     {
       "id": "tab-blackview-zeno-6-pro",
@@ -31072,7 +31205,18 @@
       "gpu": "Mali-G57 MP1",
       "jack": "Yes",
       "wifi": "5",
-      "speakers": "2"
+      "speakers": "2",
+      "benchmarkModel": "ZENO 1",
+      "runs": [
+        [
+          "11848781",
+          1444
+        ]
+      ],
+      "fieldChecked": {
+        "runs": "2026-12-21",
+        "benchmarkModel": "2026-12-21"
+      }
     },
     {
       "id": "tab-blackview-zeno-100",
@@ -32339,6 +32483,17 @@
         "manufacturerSupport": "2026-12-21",
         "lineageOS": "2026-12-21",
         "alternativeOS": "2026-12-21"
+      },
+      "benchmarkModel": "TAB R9 Pro Max",
+      "runs": [
+        [
+          "19158787",
+          1940
+        ]
+      ],
+      "fieldChecked": {
+        "runs": "2026-12-21",
+        "benchmarkModel": "2026-12-21"
       }
     },
     {
@@ -32763,6 +32918,17 @@
         "manufacturerSupport": "2026-12-21",
         "lineageOS": "2026-12-21",
         "alternativeOS": "2026-12-21"
+      },
+      "benchmarkModel": "ZENO 3",
+      "runs": [
+        [
+          "19341842",
+          1376
+        ]
+      ],
+      "fieldChecked": {
+        "runs": "2026-12-21",
+        "benchmarkModel": "2026-12-21"
       }
     },
     {
@@ -33997,6 +34163,333 @@
         ]
       ],
       "benchmarkModel": "N-one Npad X1"
+    },
+    {
+      "id": "tab-teclast-artpad-pro",
+      "name": "Teclast ArtPad Pro",
+      "spec": "https://www.smartzone.de/teclast-artpad-pro-im-test/",
+      "launch": "2025",
+      "chip": "MediaTek Helio G99",
+      "size": 12.7,
+      "resolution": "2176 × 1600",
+      "ram": "8",
+      "storage": "256",
+      "battery": 10000,
+      "weight": 656,
+      "android": "Android 15",
+      "price": "—",
+      "end": "Unknown",
+      "rom": "No known support",
+      "linux": "No known support",
+      "unlock": "Unverified",
+      "unlockStatus": "Inconclusive",
+      "verified": {
+        "lineageOS": "2026-12-21",
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21",
+        "manufacturerSupport": "2026-12-21"
+      },
+      "hz": 60,
+      "displayKind": "IPS",
+      "pen": "Included stylus",
+      "sd": "microSD",
+      "storageType": "UFS 2.2",
+      "wifi": "5",
+      "bluetooth": "5.2",
+      "gps": "Yes",
+      "reviews": [
+        [
+          "https://www.smartzone.de/teclast-artpad-pro-im-test/",
+          2012
+        ]
+      ],
+      "fieldChecked": {
+        "name": "2026-12-21",
+        "spec": "2026-12-21",
+        "launch": "2026-12-21",
+        "chip": "2026-12-21",
+        "size": "2026-12-21",
+        "resolution": "2026-12-21",
+        "ram": "2026-12-21",
+        "storage": "2026-12-21",
+        "battery": "2026-12-21",
+        "weight": "2026-12-21",
+        "android": "2026-12-21",
+        "rom": "2026-12-21",
+        "linux": "2026-12-21",
+        "unlockStatus": "2026-12-21",
+        "hz": "2026-12-21",
+        "displayKind": "2026-12-21",
+        "pen": "2026-12-21",
+        "sd": "2026-12-21",
+        "storageType": "2026-12-21",
+        "wifi": "2026-12-21",
+        "bluetooth": "2026-12-21",
+        "gps": "2026-12-21",
+        "reviews": "2026-12-21"
+      }
+    },
+    {
+      "id": "tab-teclast-t50hd",
+      "name": "Teclast T50HD",
+      "spec": "https://www.smartzone.de/teclast-t50hd-im-test/",
+      "launch": "2024",
+      "chip": "Unisoc T606",
+      "size": 10.95,
+      "resolution": "1920 × 1200",
+      "ram": "6",
+      "storage": "256",
+      "battery": 8000,
+      "weight": 526,
+      "android": "Android 14",
+      "price": "—",
+      "end": "Unknown",
+      "rom": "No known support",
+      "linux": "No known support",
+      "unlock": "Unverified",
+      "unlockStatus": "Inconclusive",
+      "verified": {
+        "lineageOS": "2026-12-21",
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21",
+        "manufacturerSupport": "2026-12-21"
+      },
+      "hz": 60,
+      "displayKind": "IPS",
+      "reviews": [
+        [
+          "https://www.smartzone.de/teclast-t50hd-im-test/",
+          1367
+        ]
+      ],
+      "fieldChecked": {
+        "name": "2026-12-21",
+        "spec": "2026-12-21",
+        "launch": "2026-12-21",
+        "chip": "2026-12-21",
+        "size": "2026-12-21",
+        "resolution": "2026-12-21",
+        "ram": "2026-12-21",
+        "storage": "2026-12-21",
+        "battery": "2026-12-21",
+        "weight": "2026-12-21",
+        "android": "2026-12-21",
+        "rom": "2026-12-21",
+        "linux": "2026-12-21",
+        "unlockStatus": "2026-12-21",
+        "hz": "2026-12-21",
+        "displayKind": "2026-12-21",
+        "reviews": "2026-12-21"
+      }
+    },
+    {
+      "id": "tab-ulefone-tab-a11-pro",
+      "name": "Ulefone Tab A11 Pro",
+      "spec": "https://www.smartzone.de/ulefone-tab-a11-pro-im-test/",
+      "launch": "2024",
+      "chip": "MediaTek Helio G99",
+      "size": 11,
+      "resolution": "1920 × 1200",
+      "ram": "8",
+      "storage": "128/256",
+      "battery": 8800,
+      "weight": 500,
+      "android": "Android 14",
+      "price": "—",
+      "end": "Unknown",
+      "rom": "No known support",
+      "linux": "No known support",
+      "unlock": "Unverified",
+      "unlockStatus": "Inconclusive",
+      "verified": {
+        "lineageOS": "2026-12-21",
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21",
+        "manufacturerSupport": "2026-12-21"
+      },
+      "hz": 90,
+      "displayKind": "IPS",
+      "sd": "Up to 1 TB",
+      "reviews": [
+        [
+          "https://www.smartzone.de/ulefone-tab-a11-pro-im-test/",
+          1941
+        ]
+      ],
+      "duration": "5 years",
+      "scope": "EU product sheet",
+      "supportUrl": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2404841_EN.pdf#page=1",
+      "euUrl": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2404841_EN.pdf#page=1",
+      "euModel": "ulefone Tab A11 Pro",
+      "euYears": 5,
+      "euHours": 96,
+      "energyClass": "F",
+      "dropClass": "E",
+      "ipRating": "IP42",
+      "cycles": 1000,
+      "repairClass": "B",
+      "replaceable": "No",
+      "featureLinks": {
+        "cycles": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2404841_EN.pdf#page=1",
+        "repairClass": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2404841_EN.pdf#page=1"
+      },
+      "fieldChecked": {
+        "name": "2026-12-21",
+        "spec": "2026-12-21",
+        "launch": "2026-12-21",
+        "chip": "2026-12-21",
+        "size": "2026-12-21",
+        "resolution": "2026-12-21",
+        "ram": "2026-12-21",
+        "storage": "2026-12-21",
+        "battery": "2026-12-21",
+        "weight": "2026-12-21",
+        "android": "2026-12-21",
+        "rom": "2026-12-21",
+        "linux": "2026-12-21",
+        "unlockStatus": "2026-12-21",
+        "hz": "2026-12-21",
+        "displayKind": "2026-12-21",
+        "sd": "2026-12-21",
+        "reviews": "2026-12-21",
+        "duration": "2026-12-21",
+        "scope": "2026-12-21",
+        "supportUrl": "2026-12-21",
+        "euUrl": "2026-12-21",
+        "euModel": "2026-12-21",
+        "euYears": "2026-12-21",
+        "euHours": "2026-12-21",
+        "energyClass": "2026-12-21",
+        "dropClass": "2026-12-21",
+        "ipRating": "2026-12-21",
+        "cycles": "2026-12-21",
+        "repairClass": "2026-12-21",
+        "replaceable": "2026-12-21"
+      }
+    },
+    {
+      "id": "tab-alldocube-iplay-60",
+      "name": "Alldocube iPlay 60",
+      "spec": "https://www.alldocube.com/en/parm/iplay60-parm/",
+      "launch": "2024",
+      "chip": "Unisoc T606",
+      "size": 10.95,
+      "resolution": "2000 × 1200",
+      "ram": "4",
+      "storage": "128",
+      "battery": 7000,
+      "weight": 524,
+      "android": "Android 13",
+      "price": "—",
+      "end": "Unknown",
+      "rom": "No known support",
+      "linux": "No known support",
+      "unlock": "Unverified",
+      "unlockStatus": "Inconclusive",
+      "verified": {
+        "lineageOS": "2026-12-21",
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21",
+        "manufacturerSupport": "2026-12-21"
+      },
+      "displayKind": "IPS",
+      "wifi": "5",
+      "bluetooth": "5.0",
+      "sd": "Up to 1 TB",
+      "brightness": "340",
+      "speakers": "4",
+      "reviews": [
+        [
+          "https://www.smartzone.de/teclast-artpad-pro-im-test/",
+          1267
+        ]
+      ],
+      "refs": [
+        "https://www.smartzone.de/alldocube-iplay-60-im-test/"
+      ],
+      "featureLinks": {
+        "weight": "https://www.smartzone.de/alldocube-iplay-60-im-test/",
+        "speakers": "https://www.smartzone.de/alldocube-iplay-60-im-test/",
+        "battery": "https://www.smartzone.de/alldocube-iplay-60-im-test/"
+      },
+      "fieldChecked": {
+        "name": "2026-12-21",
+        "spec": "2026-12-21",
+        "launch": "2026-12-21",
+        "chip": "2026-12-21",
+        "size": "2026-12-21",
+        "resolution": "2026-12-21",
+        "ram": "2026-12-21",
+        "storage": "2026-12-21",
+        "battery": "2026-12-21",
+        "weight": "2026-12-21",
+        "android": "2026-12-21",
+        "rom": "2026-12-21",
+        "linux": "2026-12-21",
+        "unlockStatus": "2026-12-21",
+        "displayKind": "2026-12-21",
+        "wifi": "2026-12-21",
+        "bluetooth": "2026-12-21",
+        "sd": "2026-12-21",
+        "brightness": "2026-12-21",
+        "speakers": "2026-12-21",
+        "reviews": "2026-12-21"
+      }
+    },
+    {
+      "id": "tab-agm-pad-p2-active",
+      "name": "AGM Pad P2 Active",
+      "spec": "https://ca.agmmobile.com/pages/agm-pad-p2-active-spec",
+      "launch": "Jun 2024",
+      "chip": "MediaTek Helio G99",
+      "size": 10.95,
+      "resolution": "1920 × 1200",
+      "ram": "8",
+      "storage": "256",
+      "battery": 8000,
+      "weight": 1073,
+      "android": "Android 14",
+      "price": "—",
+      "end": "Unknown",
+      "rom": "No known support",
+      "linux": "No known support",
+      "unlock": "Unverified",
+      "unlockStatus": "Inconclusive",
+      "verified": {
+        "lineageOS": "2026-12-21",
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21",
+        "manufacturerSupport": "2026-12-21"
+      },
+      "hz": 90,
+      "weightNote": "With case",
+      "watts": 20,
+      "brightness": "480",
+      "sd": "Up to 512 GB",
+      "refs": [
+        "https://eu.agmmobile.com/pages/security-support-policy/"
+      ],
+      "fieldChecked": {
+        "name": "2026-12-21",
+        "spec": "2026-12-21",
+        "launch": "2026-12-21",
+        "chip": "2026-12-21",
+        "size": "2026-12-21",
+        "resolution": "2026-12-21",
+        "ram": "2026-12-21",
+        "storage": "2026-12-21",
+        "battery": "2026-12-21",
+        "weight": "2026-12-21",
+        "android": "2026-12-21",
+        "rom": "2026-12-21",
+        "linux": "2026-12-21",
+        "unlockStatus": "2026-12-21",
+        "hz": "2026-12-21",
+        "weightNote": "2026-12-21",
+        "watts": "2026-12-21",
+        "brightness": "2026-12-21",
+        "sd": "2026-12-21"
+      }
     }
   ]
 }

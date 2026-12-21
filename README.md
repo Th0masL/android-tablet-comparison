@@ -24,7 +24,13 @@ Opening `index.html` directly offers a local JSON file picker. To create a self-
 
 Use the ignored `tmp/` directory for private notes, research, exports, screenshots and generated previews. Create it with `mkdir -p tmp` after cloning. The local server and Pages workflow expose only `index.html`, `tokens.css`, `styles.css`, `app.js`, `catalog.js` and `tablets.json`. All six files are public. Keep personal data out of the catalog and source files.
 
+See [Research](RESEARCH.md) for a repeatable evidence review.
+
 ## Compare and share
+
+Filters are requirements. Ranking weights express preferences among eligible devices. Open **Check a tablet against your filters** to inspect any model, including one excluded from the table. The panel counts evidence across the filtered rows. If nothing matches, up to three suggestions preserve search and release filters and list missed conditions. Each failed filter group counts once. Ranking score breaks ties.
+
+**Compare** opens a full-screen comparison of two to four selections. Highlighted rows differ in displayed text. **Differences only** hides identical rows, including shared unknowns. **Copy comparison link** opens that view directly and excludes personal offers. A dash means information is unavailable. An estimate is marked ≈. Offline links require the same local file path.
 
 - **Search** requires every word in any order across the searchable fields, including tablet name, brand, model number and chipset. Partial words match. In multi-word searches a standalone number must match a complete sequence of digits. Capitalization and extra spaces are ignored. `pad xiaomi` and `Xiaomi Pad` give the same results.
 
@@ -64,7 +70,7 @@ Use the ignored `tmp/` directory for private notes, research, exports, screensho
 
 Choose **Ranking** in the table view menu. Pick a preset or expand **Adjust weights**. Each slider sets a relative weight from 0 to 100. Its percentage shows the share after normalization. For example, two equal nonzero weights give 50 points each. With all weights at zero, no score is available. Select a score to see the inputs, credit and points for each category. Overview also offers Score and Evidence in Columns.
 
-The eight profiles are starting preferences. Best overall assigns 25% to CPU performance, 20% each to support and price, 15% to display, 10% to battery and 5% each to portability and open-source support. Productivity also values active pen and wired video output. Best value weights affordability and performance separately. Launch value still provides the direct points-per-price ratio.
+The nine profiles are starting preferences. Best overall assigns 25% to CPU performance, 20% each to support and price, 15% to display, 10% to battery and 5% each to portability and open-source support. Productivity also values active pen and wired video output. Best value weights affordability and performance separately. Launch value still provides the direct points-per-price ratio.
 
 These are scoring choices. Fixed scales keep scores independent of the current shortlist. Each metric receives an equal share of its category. Numeric credit is linear between the following endpoints and capped at either end.
 
@@ -82,6 +88,9 @@ These are scoring choices. Fixed scales keep scores independent of the current s
 | Lab brightness | 0 nits | 1,000 nits |
 | Wi-Fi browsing | 0 hours | 24 hours in the Notebookcheck test |
 | OLED preference | Identified LCD or E Ink | OLED or AMOLED |
+| Bootloader | Restricted | Documented |
+
+**Longevity** gives 50% to remaining published security support, 15% each to LineageOS and native Linux, and 20% to bootloader access. Conditional access earns half credit. Unknown and inconclusive results earn no points and reduce evidence coverage. Earlier saved profiles keep zero weight for bootloader access.
 
 Unofficial LineageOS earns 80% of its half, experimental builds 30% and other non-official statuses zero. A native Linux boot earns 50% of its half. Containers, virtual machines and development projects earn zero. Capacity and charging rate are proxies for battery utility. They do not predict runtime. The CPU score does not measure graphics speed. Ranking uses euro launch prices by default. If you enter offers in euros in My prices, enable **Use my € prices** in Ranking to replace launch prices where available. This choice resets on view change or reload. Shared links exclude offers and their price cap.
 
@@ -101,6 +110,7 @@ Edit only `tablets.json` for routine data updates. Set `updated` to the catalog 
 
 | Field | Convention |
 | --- | --- |
+| `fieldChecked` | Optional per-field review dates keyed by existing data fields. See [Research](RESEARCH.md#record-checks). |
 | `verified` | Optional object of completed category checks in YYYY-MM-DD format. See [review dates](MAINTENANCE.md#review-dates). Missing keys mean the review date is unknown. |
 | `name`, `launch`, `spec` | Retail name, release month or year, HTTPS source. Prefer a manufacturer product page. |
 | `size`, `resolution`, `hz` | Screen diagonal in inches, landscape pixel dimensions such as `1920 × 1200`, maximum refresh rate. |

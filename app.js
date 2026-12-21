@@ -356,6 +356,7 @@ function initialize(snapshotYear) {
   }
   function applyWeights(values){
     if(values.length===8) values=values.concat([0,0,0,0]);
+    if(values.length===12) values=values.concat(0);
     const valid=values.length===sliders.length && values.every(v=>Number.isInteger(v) && v>=0 && v<=100);
     const weights=valid?values:rankProfiles[presets[0]];
     sliders.forEach((el,i)=>el.value=weights[i]);
@@ -564,6 +565,74 @@ function initialize(snapshotYear) {
   const facets=[...document.querySelectorAll('form select'),$('#minEvidence')];
 
 
+  const inspect=$('#inspect'), comparison=$('#comparison');
+  let sideMode=false, conditions=[];
+  inspect.add(new Option('Select a tablet',''));
+  for(const t of [...tablets].sort((a,b)=>a.name.localeCompare(b.name))){
+    inspect.add(new Option(t.name,t.id));
+  }
+  function showReasons(){
+    const t=tablets.find(t=>t.id===inspect.value), box=$('#conditions');
+    box.replaceChildren();
+    if(!t) return;
+    const rejected=conditions.filter(c=>!c.test(t));
+    box.textContent=rejected.length?'Outside your filters':'Meets all active filters';
+    for(const c of conditions){
+      const line=document.createElement('div');
+      line.textContent=(rejected.includes(c)?'Failed or unknown · ':'Passed · ')+c.label;
+      box.append(line);
+    }
+    const dates=Object.entries({...t.verified,...t.fieldChecked});
+    if(dates.length){
+      const note=document.createElement('small');
+      note.textContent='Last checked · '+dates.map(([k,d])=>k+' '+d).join(' · ');
+      box.append(note);
+    }
+  }
+  inspect.onchange=showReasons;
+  function reportMatches(rows){
+    showReasons();
+    const metrics=$('#metrics'), near=$('#near');
+    metrics.replaceChildren();
+    for(const [label,test] of [
+      ['Published support date',t=>t.published],['Term only',t=>t.duration],
+      ['Conflicting policies',t=>t.conflictUrl],['Measured GB'+version,t=>evidence.get(t.id).sources],
+      ['LineageOS official or unofficial',t=>['Official','Unofficial'].includes(t.type)],
+      ['Native Linux evidence',t=>t.nativeLinux],
+      ['Bootloader policy or guide',t=>['Documented','Conditional','Restricted'].includes(t.bootStatus)]
+    ]){
+      const count=rows.filter(test).length, line=document.createElement('div');
+      line.textContent=label+' · '+count+' / '+rows.length;
+      const bar=document.createElement('meter');
+      bar.max=rows.length||1;
+      bar.value=count;
+      bar.setAttribute('aria-label',label);
+      line.append(bar);
+      metrics.append(line);
+    }
+    near.replaceChildren();
+    near.hidden=true;
+    if(rows.length) return;
+    const candidates=tablets.map(t=>({t,miss:conditions.filter(c=>!c.test(t))}))
+      .filter(x=>!x.miss.some(c=>['query','year'].includes(c.key)))
+      .sort((a,b)=>a.miss.length-b.miss.length || b.t.rating-a.t.rating).slice(0,3);
+    if(!candidates.length) return;
+    near.hidden=false;
+    near.textContent='No exact results. Closest by fewest missed filters, then ranking score';
+    for(const {t,miss} of candidates){
+      const line=document.createElement('div'), button=document.createElement('button');
+      button.type='button';
+      button.textContent=t.name;
+      button.onclick=()=>{
+        inspect.value=t.id;
+        $('#insights').open=true;
+        showReasons();
+        inspect.focus();
+      };
+      line.append(button,' Failed or unknown · '+miss.map(c=>c.label).join(' · '));
+      near.append(line);
+    }
+  }
   function filterRows({ranking,reference,offers,view}){
     const value=Object.fromEntries(filterControls.map(el=>[el.id,el.value]));
     const terms=value.query.toLowerCase().match(/\S+/g) || [];
@@ -726,6 +795,19 @@ function initialize(snapshotYear) {
       button.onclick=()=>{remove();render();$('#more').focus({preventScroll:true})};
       strip.append(button);
     }
+    conditions=rules.map(([key,test])=>{
+      const group=multi.get(key);
+      let label;
+      if(key.startsWith('need:')) label=requirements.find(r=>r[1]===key.slice(5))[2];
+      else if(key.startsWith('known:')) label='Known '+multi.get('known').items.find(i=>i.value===key.slice(6)).label;
+      else if(key==='size' && (value.minSize||value.maxSize)) label='Screen '+(value.minSize||0)+'–'+(value.maxSize||'∞')+' inches';
+      else if(group) label=(group.exclude?.checked?'Exclude brand':group.title)+' · '+group.items.filter(i=>i.input.checked).map(i=>i.label).join(' or ');
+      else {
+        const el=document.getElementById(key);
+        label=el.closest('label').firstChild.textContent+' · '+(el.selectedOptions?.[0]?.textContent||el.value);
+      }
+      return {key,test,label};
+    });
     return rows;
   }
   const storageKey='tablet-view-v1';
@@ -789,6 +871,10 @@ function initialize(snapshotYear) {
       }
     }
     for(const t of chosen) params.append('id',t.id);
+    if(shared && sideMode){
+      params.set('page','side');
+      if($('#diff').checked) params.set('diff','1');
+    }
     params.set('sort',sort);
     params.set('order',direction);
     return params.toString();
@@ -830,6 +916,8 @@ function initialize(snapshotYear) {
       const t=tablets.find(t=>t.id===id);
       if(t && chosen.size<4) chosen.add(t);
     }
+    sideMode=params.get('page')==='side' && chosen.size>=2;
+    $('#diff').checked=params.get('diff')==='1';
     sort=params.get('sort')||'support';
     direction=params.get('order')==='1'?1:-1;
     $('#more').ariaExpanded=String($('#view').selectedIndex===2 ||
@@ -931,6 +1019,7 @@ function initialize(snapshotYear) {
       ['Launch price','price'],['Market','priceMarket'],['Price source','priceUrl'],['Other price','otherPrice'],['Other market','otherPriceMarket'],['Other price source','otherPriceUrl'],['Points per EUR 100','value'],
       ...features.map(([label,key])=>[label,key]),['Linux',t=>linuxLabels[t.linux]||'Unknown'],['Linux VM source','linuxVmUrl'],['Ubuntu source','ubuntu'],['Project','project'],['Project status','projectNote'],['Project URL','projectUrl'],
       ['Device ID','playDevice'],['Enterprise deadline','enterpriseEnd'],['Enterprise source','enterpriseUrl'],['Specifications','spec'],
+      ['Field review dates',t=>Object.entries(t.fieldChecked||{}).map(([field,date])=>field+' '+date).join(' | ')],
       ...reviews.map(([label,key])=>['Checked '+label,key])
     ];
     if($('#view').value==='Ranking' || ($('#view').value==='Overview' && rankingColumns.some(([,key])=>visibleColumn(key)))){
@@ -1020,6 +1109,9 @@ function initialize(snapshotYear) {
       if (x==null || y==null) return Number(x==null)-Number(y==null) || b.release-a.release;
       return direction*(typeof x==='string' ? x.localeCompare(y,'en',{numeric:true}) : x-y);
     });
+    reportMatches(rows);
+    if(sideMode) openSide();
+    else if(comparison.open) comparison.close();
     $('#export').disabled=!rows.length;
     $('#export').onclick=()=>exportRows(rows,view===2);
     $('#erase').hidden=view!==2 || !tablets.some(t=>t.local);
@@ -1027,7 +1119,7 @@ function initialize(snapshotYear) {
     if(location.hash.startsWith('#compare=1&')) {
       const fragment='#'+state(true);
       if(location.hash!==fragment) {
-        try { history.replaceState(null,'',fragment) } catch {}
+        try { history.replaceState(history.state,'',fragment) } catch {}
       }
     }
     $('#count').textContent = `${rows.length} of ${tablets.length} tablets`;
@@ -1129,20 +1221,65 @@ function initialize(snapshotYear) {
   };
   $('#clear').onclick=()=>{chosen.clear();render()};
   function renderComparison(){
+    $('#side').style.setProperty('--devices',chosen.size);
     $('#side').innerHTML=[overview[0],...rankingColumns,overview[7],releaseColumn,...overview.slice(1,7),...compatibility,...hardware,...connectivity,...[...components,...labMetrics,labSource,...radios,...media,...longevity,...euLabels].filter(([,key])=>[...chosen].some(t=>t[key])),...identities,...alternatives,...([...chosen].some(t=>t.local)?[['Your price','local',t=>t.local??'—'],priceColumns[1]]:[])].map(([title,,cell])=>
       `<tr><th>${title}</th>${[...chosen].map(t=>`<td>${cell(t)}</td>`).join('')}</tr>`).join('');
+    for(const row of $('#side').rows){
+      const values=Array.from(row.cells).slice(1).map(cell=>cell.textContent.trim());
+      const different=new Set(values).size>1;
+      row.classList.toggle('different',different);
+      row.hidden=row.rowIndex>0 && !different && $('#diff').checked;
+    }
+  }
+  function openSide(){
+    renderComparison();
+    $('#sideLink').hidden=true;
+    $('#sideShare').textContent='Copy comparison link';
+    if(!comparison.open) comparison.showModal();
+  }
+  function routeSide(push){
+    const hash='#'+state(true);
+    try {
+      if(push) history.pushState({side:true},'',hash);
+      else history.replaceState(history.state,'',hash);
+    } catch {location.hash=hash}
   }
   $('#compare').onclick=()=>{
-    renderComparison();
-    $('dialog').showModal();
+    sideMode=true;
+    routeSide(true);
+    openSide();
   };
+  $('#diff').onchange=()=>{
+    routeSide(false);
+    openSide();
+  };
+  $('#sideShare').onclick=async()=>{
+    const url=new URL(location.href);
+    url.hash=state(true);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      $('#sideShare').textContent='Link copied';
+    } catch {
+      const field=$('#sideLink');
+      field.hidden=false;
+      field.value=url.href;
+      field.select();
+    }
+  };
+  function closeSide(){
+    sideMode=false;
+    comparison.close();
+    if(history.state?.side) history.back();
+    else routeSide(false);
+  }
+  comparison.oncancel=e=>{e.preventDefault();closeSide()};
   function refreshDate(){
     if(document.hidden || new Date().toISOString().slice(0,10)===today) return;
     render();
-    if($('dialog').open) renderComparison();
+
   }
   document.addEventListener('visibilitychange',refreshDate);
   setInterval(refreshDate,60000);
-  $('#close').onclick=()=>$('dialog').close();
+  $('#close').onclick=closeSide;
   render();
 }

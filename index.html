@@ -92,10 +92,18 @@
 <label>Evidence <select id="minEvidence"><option value="0">Any coverage</option><option value="50">50% or more</option><option value="75">75% or more</option><option value="90">90% or more</option><option value="100">Complete</option></select></label>
 <label class="estimates" title="Use euro prices entered in My prices. Other tablets keep their euro launch price."><input type="checkbox" id="rankOffers" autocomplete="off">Use my € prices</label>
 <button id="adjust" aria-expanded="false" aria-controls="weights">Adjust weights</button>
-<small id="rankHelp">Select a score for its breakdown. Missing values earn zero. Evidence excludes estimates.</small>
+<small id="rankHelp">Filters are required. Weights express preferences. Select a score for its breakdown. Missing values earn zero. Evidence excludes estimates.</small>
 </div>
 <div id="weights" hidden></div>
 </div>
+<div id="near" hidden></div>
+<details id="insights">
+<summary>Check a tablet against your filters · Data coverage</summary>
+<label>Inspect any tablet <select id="inspect"></select></label>
+<div id="conditions" aria-live="polite"></div>
+<strong>Evidence across current results</strong>
+<div id="metrics"></div>
+</details>
 <div class="scroll" tabindex="0" aria-label="Tablet results"><table><thead><tr></tr></thead><tbody></tbody></table></div></section>
 <p>Coverage is partial. Unverified means a device-specific LineageOS build has not been confirmed here. Unofficial releases and OEM dates need individual verification. Select up to four tablets to compare.</p>
 <details><summary>Data notes and sources</summary>
@@ -111,7 +119,11 @@
 <p>Choose Geekbench 6 or 7 for Android CPU multi-core scores. The scales differ. Switching versions clears numeric thresholds. Measured only excludes estimates and missing scores. Select a score for its sources. Direct runs take priority, followed by published review measurements marked ¹. With Include estimates enabled, ≈ identifies the median of at least two measured models with the same chipset. Each model contributes once. Cooling, memory and firmware can affect actual performance. The setting also applies to filters, sorting, points per price, comparisons and CSV exports.</p>
 <p>Prices are starting prices at launch. Where two markets are shown, only the euro price applies to launch value. Wi-Fi browsing uses Notebookcheck’s web test. Active use uses GSMArena’s mixed workload. Lab brightness tests can differ between publications. Linked prices identify the source market. DE means Germany. Price and support sources can describe different configurations of the same tablet. Pixel includes the dock. Launch value uses the selected Geekbench multi-core points × 100 ÷ launch price in euros. Medians use a sample of indexed Android runs, rounded to the nearest point. A single run is marked separately. The Pad 6 filter uses its sample median. Samples may differ by software version and operating conditions. My prices uses the same formula with your own prices. The tested configuration may differ from the base model. A launch price cap excludes non-euro and unknown prices. RAM and storage filters use the largest listed variant. RAM and storage options are independent.</p>
 <p>Hardware data includes <a href="https://github.com/bytecharts/device_specs_gsmarena">archived GSMArena specifications</a>. Security policies · <a href="https://digprjsurvey.amazon.com/csad/help/node/G3YFLQ5Z33MZA6FT?theme=light">Amazon</a> · <a href="https://www.oneplus.com/uk/psti">OnePlus</a> · <a href="https://trust.mi.com/misrc/updates/phone?tab=policy">Xiaomi</a> · <a href="https://support.google.com/googlepixeltablet/answer/13399216">Google</a> · <a href="https://images.samsung.com/is/content/samsung/assets/at/business/enterprise-edition/10-2026/2_ubersicht_SMR_OS_Policy.pdf">Samsung</a></p></details>
-<dialog aria-label="Selected tablets"><div class="bar"><strong>Selected tablets</strong><button id="close">Close</button></div><div class="scroll"><table id="side"></table></div></dialog>
+<dialog id="comparison" aria-label="Selected tablets"><div class="bar"><strong>Selected tablets</strong>
+<label><input type="checkbox" id="diff"> Differences only</label>
+<small>≈ Estimate · — Unknown · Links exclude personal prices</small>
+<button id="sideShare">Copy comparison link</button><input id="sideLink" readonly hidden aria-label="Comparison link">
+<button id="close">Close</button></div><div class="scroll"><table id="side"></table></div></dialog>
 <dialog id="breakdown" aria-labelledby="rankTitle"><div class="bar"><strong id="rankTitle"></strong><button id="rankClose">Close</button></div><div class="scroll" id="rankBody"></div></dialog>
 <dialog id="presets" aria-labelledby="presetsTitle">
 <div class="bar"><strong id="presetsTitle">Filter presets</strong><button id="closePresets">Close</button></div>
