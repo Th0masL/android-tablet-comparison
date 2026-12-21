@@ -24,6 +24,12 @@ node tools/coverage.cjs > tmp/tablet-coverage-before.csv
 
 The summary counts category checks. A tablet can appear several times. Use `--list` for tab-separated IDs and names. Existing ROM links and conflicting policies come first, followed within each group by undated and oldest checks. The default scope starts in 2023. Add `--legacy` to include older references. Use `--as-of 2027-03-01` for a repeatable UTC date. The age threshold is inclusive.
 
+## Prioritize missing information
+
+Run `node tools/gaps.cjs > tmp/gaps.tsv` for current evidence gaps, even on recently reviewed rows. Use `--version 7` for Geekbench 7 or `--legacy` to include older references. Add repeatable `--priority` flags for tablets that buyers ask about frequently, for example `node tools/gaps.cjs --priority pipa --priority tangorpro`. Only devices with gaps appear. No traffic or sales data is collected.
+
+Selected devices come first. The tool assigns six points for conflicting policies, five for no term, three for an estimated date and two for a term without a date. Each unresolved OS variant adds four. Missing or inconclusive unlock evidence adds four for a device build and one otherwise. A missing installation guide for a build adds three. Missing and estimated Geekbench scores add three and two respectively. Each missing model number, refresh rate, weight, battery capacity or charging power adds one. More cataloged runs break ties. These are research priorities, separate from buyer rankings. Run `node tests/gaps.cjs` after changing the calculation.
+
 ## Review dates
 
 Each tablet can have a sparse `verified` object. For example, after checking two categories on different days, the object might look like this.

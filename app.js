@@ -90,6 +90,10 @@ function initialize(snapshotYear) {
     t.type = t.url?t.rom.split(' ')[0]:t.rom;
     t.linuxStatus=t.linux||'Unknown';
     t.bootStatus=t.unlockStatus||'Unknown';
+    if(['Official','Unofficial'].includes(t.type)){
+      t.setup=t.guide && t.bootStatus==='Documented'?'guided':
+        t.guide && t.bootStatus==='Conditional'?'conditional':'other';
+    }
     t.memory = Math.max(...t.ram.split('/')) || 0;
     t.capacity = Math.max(...t.storage.split('/')) || 0;
     t.published=Boolean(!t.conflictUrl && t.supportUrl && !t.end.includes('?') && t.end!=='Unknown');
@@ -178,11 +182,11 @@ function initialize(snapshotYear) {
   }
   function scoreCell(t) {
     if(!t.score) return '—';
-    const {type,peers,sources}=evidence.get(t.id);
+    const {type,sources}=evidence.get(t.id);
     const label=type==='Runs'?(sources.length===1?'1 run':sources.length+' runs'):
-      type==='Review'?'Review':peers.length+' peers';
+      type==='Review'?'Review':'Estimate';
     const score=points(t,t.score)+(type==='Review'?'¹':'');
-    return `<button class="gb" data-tablet="${t.id}" aria-label="${t.name} GB${version} ${type} ${score}, show sources">${score}<small>${label}</small></button><meter min="0" max="11000" value="${t.score}"></meter>`;
+    return `<button class="gb" data-evidence="${type}" data-tablet="${t.id}" aria-label="${t.name} GB${version} ${type} ${score}, show sources">${score}<small>${label}</small></button><meter min="0" max="11000" value="${t.score}"></meter>`;
   }
   function sourceList(item) {
     return item.sources.map(([url,score])=>sourceLink(url,
@@ -220,12 +224,28 @@ function initialize(snapshotYear) {
       const link=(url,label)=>`<a href="${url}" target="_blank" rel="noopener">${label}&nbsp;↗</a>`;
       const scope=t.scope?`<small>${t.scope}</small>`:'';
       if(t.conflictUrl) return `<span class="uncertain">Conflicting ${/years/i.test(t.primary+t.secondary)?'terms':'dates'}</span><small>${link(t.supportUrl,t.primary)}</small><small>${link(t.conflictUrl,t.secondary)}</small>${scope}`;
-      const date=t.duration || (t.minimum?'At least ':'')+t.end;
+      if(t.duration) return link(t.supportUrl,t.duration)+'<small class="evidence term">Term only</small>'+scope;
+      if(t.end.endsWith('?')){
+        const estimate=t.end.slice(0,-1);
+        return (t.supportUrl?link(t.supportUrl,estimate):estimate)+'<small class="evidence estimate">Estimated</small>'+scope;
+      }
+      const date=(t.minimum?'At least ':'')+t.end;
       return t.supportUrl?link(t.supportUrl,date)+timeLeft(t)+scope:'<span class="uncertain">'+(date==='Unknown'?missing:date)+'</span>';
     }]
   ];
+  // Attribute only the linked specification page. Individual fields can have separate sources.
+  const makerDomains=('samsung.com mi.com oneplus.com lenovo.com '+
+    'motorola.com motorola.in oppo.com honor.com google.com tcl.com acer.com '+
+    'boox.com alldocube.com blackview.hk ulefone.com oukitel.com doogee.cc '+
+    'teclast.com realme.com wacom.com xp-pen.de agmmobile.com oscal.hk fossibot.com').split(' ');
+  function specLabel(t){
+    const host=new URL(t.spec).hostname;
+    if(makerDomains.some(d=>host===d || host.endsWith('.'+d))) return 'Manufacturer';
+    return labName(t.spec);
+  }
+  for(const t of tablets) t.specLabel=specLabel(t);
   const hardware = [
-    ['Chipset','chip',t=>`<a href="${t.spec}" target="_blank" rel="noopener">${t.chip==='—'?'Device specs':t.chip}</a><small>${(t.refs||[]).map((ref,i)=>`<a href="${ref}" target="_blank" rel="noopener">Ref ${i+1} ↗</a>`).join(' · ')}</small>`],
+    ['Chipset','chip',t=>`<a href="${t.spec}" target="_blank" rel="noopener">${t.chip==='—'?'Device specs':t.chip}</a><small class="evidence spec">${t.specLabel}</small><small>${(t.refs||[]).map((ref,i)=>`<a href="${ref}" target="_blank" rel="noopener">Ref ${i+1} ↗</a>`).join(' · ')}</small>`],
     ['Display','size',t=>`${t.size}″<small>${t.resolution || '—'}</small><small>${t.displayKind||''}</small>`],
     ['Hz','hz',t=>format(t.hz)],
     ['Battery (mAh)','battery',t=>format(t.battery)],
@@ -237,6 +257,7 @@ function initialize(snapshotYear) {
     ['Pts / 100','localValue',t=>points(t,t.localValue)]
   ];
   const compatibility = [
+    ['LineageOS setup','setup',t=>({guided:'Guide + documented unlock',conditional:'Guide + conditional unlock',other:'Setup gaps'})[t.setup]||'—'],
     ['Build evidence','date',t=>`${t.date||t.dateLabel||'—'}<small>${t.build?'Official ZIP':t.type==='Historical'?'Historical post':!t.url?'':t.type==='Development'?'Project only':t.type==='GSI'?'Generic image':t.type==='Experimental'?'Experimental':'Community release'}</small>`],
     ['ROM checked','checked_lineageOS',t=>t.checked_lineageOS||'Undated'],
     ['Bootloader','bootStatus',t=>`<div class="check">${(t.unlockUrl||t.guide) && t.unlockStatus?sourceLink(t.unlockUrl||t.guide,t.bootStatus):t.bootStatus}${t.unlock==='Unverified'?'':'<small>'+t.unlock+'</small>'}</div><small>${t.policy?`<a href="${t.policy}" target="_blank" rel="noopener">Xiaomi policy ↗</a>`:''}</small>`],
@@ -385,7 +406,7 @@ function initialize(snapshotYear) {
     ['Display and audio',[resolution,...media]],
     ['Battery and repair',longevity],
     ['Connectivity and accessories',[...connectivity,...radios]],
-    ['Models and software',[identities[0],identities[1],compatibility[2],alternatives[0],alternatives[1]]],
+    ['Models and software',[identities[0],identities[1],compatibility[0],compatibility[3],alternatives[0],alternatives[1]]],
     ['Performance',[...components,...labMetrics]],
     ['EU labels',euLabels]
   ];
@@ -471,7 +492,7 @@ function initialize(snapshotYear) {
 
   // Upgrade single-choice markup while retaining the values used by existing links.
   const multi=new Map();
-  for(const id of ['brand','year','security','rom','linuxStatus','bootStatus','maker','gpuFamily','drive','size','panel']){
+  for(const id of ['brand','year','security','rom','linuxStatus','bootStatus','known','maker','gpuFamily','drive','size','panel']){
     const select=$('#'+id);
     const title=select.parentElement.firstChild.textContent;
     const widget=document.createElement('details');
@@ -558,7 +579,14 @@ function initialize(snapshotYear) {
       query:t=>checks.every(check=>check(t.searchText)),
       brand:(t,v)=>t.brand===v,
       rom:(t,v)=>v==='evidence'?['Official','Unofficial'].includes(t.type):t.type===v,
-      linuxStatus:(t,v)=>v==='native'?t.nativeLinux:t.linuxStatus===v,
+      linuxStatus:(t,v)=>v==='native'?t.nativeLinux:
+        v==='hosted'?['VM','Container'].includes(t.linux):t.linuxStatus===v,
+      setup:(t,v)=>t.setup===v,
+      known:(t,v)=>{
+        if(v==='term') return t.published || Boolean(t.duration);
+        if(v==='measured') return Boolean(evidence.get(t.id).sources);
+        return Boolean(t[v]) && !['—','Unknown','Unverified'].includes(t[v]);
+      },
       year:(t,v)=>v==='older'?t.year<2023:v==='recent'?t.year>=2023:v.startsWith('from')?t.year>=Number(v.slice(4)):t.year===Number(v),
       security:matchesSecurity,
       remaining:(t,v)=>remainingMonths(t)>=Number(v),
@@ -610,6 +638,22 @@ function initialize(snapshotYear) {
       const label=exclude?'Exclude brand':group.title;
       const summary=group.widget.querySelector('summary span');
       summary.textContent=(exclude && chosen.length?'Except ':'')+(chosen.length===1?chosen[0].label:chosen.length?chosen.length+' selected':group.empty);
+      // Required fields intersect. Give each its own count under the other active requirements.
+      if(key==='known'){
+        for(const item of group.items){
+          const id=key+':'+item.value;
+          const match=t=>matches.known(t,item.value);
+          if(item.input.checked){
+            rules.push([id,match]);
+            add('Known',item.label,()=>{item.input.checked=false},group.advanced);
+          }
+          tests.push([id,match,count=>{
+            item.count.textContent=count;
+            item.input.disabled=!count && !item.input.checked;
+          }]);
+        }
+        continue;
+      }
       if(chosen.length) rules.push([key,t=>chosen.some(item=>matches[key](t,item.value))!==Boolean(exclude)]);
       if(key==='year' && !chosen.length) add(label,group.empty,group.reset);
       for(const item of chosen){
@@ -873,7 +917,7 @@ function initialize(snapshotYear) {
       ['Minimum','minimum'],['Support scope','scope'],['Months left',t=>remainingMonths(t)],
       ['Term','duration'],['Policy','supportUrl'],['First claim','primary'],['Other claim','secondary'],
       ['Other source','conflictUrl'],['Additional policy','policyNote'],['Policy link','policyUrl'],['LineageOS','rom'],['ROM source','url'],['Thread','thread'],
-      ['Build date','date'],['Bootloader status','bootStatus'],['Bootloader',t=>t.unlock==='Unverified'?'':t.unlock],['Unlock evidence',t=>t.unlockUrl||(t.unlockStatus?t.guide:'')],['Required firmware','firmware'],['Guide','guide'],['Chipset','chip'],['Screen inches','size'],
+      ['Build date','date'],['LineageOS setup','setup'],['Bootloader status','bootStatus'],['Bootloader',t=>t.unlock==='Unverified'?'':t.unlock],['Unlock evidence',t=>t.unlockUrl||(t.unlockStatus?t.guide:'')],['Required firmware','firmware'],['Guide','guide'],['Chipset','chip'],['Screen inches','size'],
       ['Resolution','resolution'],['Hz','hz'],['RAM GB','ram'],['Storage GB','storage'],
       ['GB'+version+' multi','score'],['GB'+version+' evidence','scoreType'],['GB'+version+' sources',t=>{
         if(!t.score) return '';
@@ -1084,14 +1128,21 @@ function initialize(snapshotYear) {
     render();
   };
   $('#clear').onclick=()=>{chosen.clear();render()};
-  $('#compare').onclick=()=>{
+  function renderComparison(){
     $('#side').innerHTML=[overview[0],...rankingColumns,overview[7],releaseColumn,...overview.slice(1,7),...compatibility,...hardware,...connectivity,...[...components,...labMetrics,labSource,...radios,...media,...longevity,...euLabels].filter(([,key])=>[...chosen].some(t=>t[key])),...identities,...alternatives,...([...chosen].some(t=>t.local)?[['Your price','local',t=>t.local??'—'],priceColumns[1]]:[])].map(([title,,cell])=>
       `<tr><th>${title}</th>${[...chosen].map(t=>`<td>${cell(t)}</td>`).join('')}</tr>`).join('');
+  }
+  $('#compare').onclick=()=>{
+    renderComparison();
     $('dialog').showModal();
   };
-  document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden && new Date().toISOString().slice(0,10)!==today) render();
-  });
+  function refreshDate(){
+    if(document.hidden || new Date().toISOString().slice(0,10)===today) return;
+    render();
+    if($('dialog').open) renderComparison();
+  }
+  document.addEventListener('visibilitychange',refreshDate);
+  setInterval(refreshDate,60000);
   $('#close').onclick=()=>$('dialog').close();
   render();
 }

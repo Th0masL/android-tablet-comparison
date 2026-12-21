@@ -267,3 +267,10 @@ form:has(#more[aria-expanded=false]) .secondary{display:none}
   #rom .choices{left:auto;right:0}
   #requirements{width:auto}
 }
+
+#known{grid-column:1 / -1}
+#known .choices{width:100%}
+.evidence,.gb[data-evidence] small{font-weight:600}
+.gb[data-evidence="Runs"] small,.gb[data-evidence="Review"] small{color:var(--color-primary)}
+.estimate,.gb[data-evidence="Estimate"] small{color:light-dark(#894400,#ffd180)}
+.term{color:var(--ink)}

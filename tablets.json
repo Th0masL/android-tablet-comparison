@@ -31247,7 +31247,18 @@
       "jack": "Yes",
       "sd": "Yes",
       "gps": "No",
-      "speakers": "Stereo"
+      "speakers": "Stereo",
+      "benchmarkModel": "DOOGEE U10",
+      "runs": [
+        [
+          "19613461",
+          392
+        ],
+        [
+          "8030623",
+          453
+        ]
+      ]
     },
     {
       "name": "Doogee U11",
@@ -32801,7 +32812,22 @@
         "manufacturerSupport": "2026-12-21",
         "lineageOS": "2026-12-21",
         "alternativeOS": "2026-12-21"
-      }
+      },
+      "benchmarkModel": "MEGA 10",
+      "runs": [
+        [
+          "19431228",
+          2025
+        ],
+        [
+          "19431267",
+          2027
+        ],
+        [
+          "19431171",
+          2026
+        ]
+      ]
     },
     {
       "name": "Blackview Zeno 5",
@@ -32938,7 +32964,18 @@
       "jack": "No",
       "gps": "Yes",
       "wifi": "6",
-      "speakers": "2"
+      "speakers": "2",
+      "benchmarkModel": "MEGA 5",
+      "runs": [
+        [
+          "19610866",
+          1996
+        ],
+        [
+          "18692005",
+          2051
+        ]
+      ]
     },
     {
       "name": "Blackview Tab A5 Kids",
@@ -33650,6 +33687,316 @@
         "bootloader": "2026-12-21",
         "manufacturerSupport": "2026-12-21"
       }
+    },
+    {
+      "id": "tab-xppen-magic-drawing-pad-mdp1221",
+      "name": "XPPen Magic Drawing Pad (MDP1221)",
+      "launch": "Jul 2025",
+      "spec": "https://www.xp-pen.de/Uploads/file/2025/11/20/1763601782347880.pdf#page=4",
+      "price": "—",
+      "end": "Unknown",
+      "rom": "No known support",
+      "linux": "No known support",
+      "unlock": "Unverified",
+      "unlockStatus": "Inconclusive",
+      "android": "Android 14",
+      "size": 12.2,
+      "resolution": "2160 × 1440",
+      "chip": "MediaTek MT8781",
+      "ram": "8",
+      "storage": "256",
+      "battery": 8000,
+      "verified": {
+        "manufacturerSupport": "2026-12-21",
+        "lineageOS": "2026-12-21",
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
+      },
+      "model": "MDP1221",
+      "wifi": "5",
+      "pen": "Included stylus",
+      "launchNote": "EU market entry",
+      "refs": [
+        "https://eprel.ec.europa.eu/screen/product/smartphonestablets20231669/2417169?navigatingFrom=qr"
+      ],
+      "benchmarkModel": "MDP1221",
+      "runs": [
+        [
+          "18602899",
+          1948
+        ],
+        [
+          "18602898",
+          1936
+        ]
+      ],
+      "euModel": "XPPen MDP1221",
+      "euHours": 88,
+      "energyClass": "F",
+      "dropClass": "E",
+      "ipRating": "IP54",
+      "repairClass": "D",
+      "replaceable": "No",
+      "euYears": 5,
+      "euUrl": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2417169_EN.pdf#page=1",
+      "cycles": 1000,
+      "duration": "5 years",
+      "supportUrl": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2417169_EN.pdf#page=1",
+      "scope": "EU product sheet",
+      "featureLinks": {
+        "cycles": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2417169_EN.pdf#page=1",
+        "repairClass": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2417169_EN.pdf#page=1"
+      }
+    },
+    {
+      "id": "tab-fossibot-dt2",
+      "name": "FOSSiBOT DT2",
+      "launch": "Dec 2023",
+      "spec": "https://www.fossibot.com/products/fossibot-dt2",
+      "price": "—",
+      "end": "Unknown",
+      "rom": "No known support",
+      "linux": "No known support",
+      "unlock": "Unverified",
+      "unlockStatus": "Inconclusive",
+      "android": "Android 13",
+      "size": 10.4,
+      "resolution": "2000 × 1200",
+      "chip": "MediaTek Helio G99",
+      "ram": "12",
+      "storage": "256",
+      "battery": 22000,
+      "verified": {
+        "manufacturerSupport": "2026-12-21",
+        "lineageOS": "2026-12-21",
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
+      },
+      "model": "DT2",
+      "weight": 1065,
+      "displayKind": "IPS",
+      "watts": 66,
+      "wifi": "6",
+      "refs": [
+        "https://www.globenewswire.com/news-release/2023/12/05/2790879/0/en/FOSSiBOT-DT2-Rugged-Tablet-Unleashes-With-22000mAh-Battery-66W-Flash-Charge-and-20-256GB-Memory.html"
+      ],
+      "euModel": "FOSSIBOT DT2",
+      "euHours": 166,
+      "energyClass": "E",
+      "dropClass": "A",
+      "ipRating": "IP68",
+      "repairClass": "C",
+      "replaceable": "No",
+      "euYears": 5,
+      "euUrl": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2389852_EN.pdf#page=1",
+      "cycles": 1000,
+      "duration": "5 years",
+      "supportUrl": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2389852_EN.pdf#page=1",
+      "scope": "EU product sheet",
+      "featureLinks": {
+        "cycles": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2389852_EN.pdf#page=1",
+        "repairClass": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2389852_EN.pdf#page=1"
+      }
+    },
+    {
+      "id": "tab-oscal-pad-18",
+      "name": "OSCAL Pad 18",
+      "launch": "Dec 2023",
+      "spec": "https://www.oscal.hk/pad18",
+      "price": "—",
+      "end": "Unknown",
+      "rom": "No known support",
+      "linux": "No known support",
+      "unlock": "Unverified",
+      "unlockStatus": "Inconclusive",
+      "android": "Android 13",
+      "size": 11,
+      "resolution": "1920 × 1200",
+      "chip": "Unisoc T616",
+      "ram": "12",
+      "storage": "256",
+      "battery": 8800,
+      "verified": {
+        "manufacturerSupport": "2026-12-21",
+        "lineageOS": "2026-12-21",
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
+      },
+      "displayKind": "IPS",
+      "weight": 490,
+      "watts": 18,
+      "gpu": "Mali-G57",
+      "storageType": "eMMC 5.1",
+      "sd": "Up to 1 TB",
+      "refs": [
+        "https://www.oscal.hk/newsdetail/53"
+      ]
+    },
+    {
+      "id": "tab-chuwi-hipad-xpro",
+      "name": "Chuwi HiPad XPro",
+      "launch": "2023",
+      "spec": "https://www.notebookcheck.net/Chuwi-launches-10-5-inch-HiPad-XPro-for-US-150-with-Android-12-support-and-an-8-core-Unisoc-T616-SoC.686623.0.html",
+      "price": "$149",
+      "end": "Unknown",
+      "rom": "No known support",
+      "linux": "No known support",
+      "unlock": "Unverified",
+      "unlockStatus": "Inconclusive",
+      "android": "Android 12",
+      "size": 10.5,
+      "resolution": "1920 × 1200",
+      "chip": "Unisoc T616",
+      "ram": "6",
+      "storage": "128",
+      "battery": 7000,
+      "verified": {
+        "manufacturerSupport": "2026-12-21",
+        "lineageOS": "2026-12-21",
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
+      },
+      "weight": 500,
+      "brightness": "360",
+      "priceMarket": "US",
+      "priceUrl": "https://www.notebookcheck.net/Chuwi-launches-10-5-inch-HiPad-XPro-for-US-150-with-Android-12-support-and-an-8-core-Unisoc-T616-SoC.686623.0.html",
+      "sd": "Up to 1 TB",
+      "refs": [
+        "https://www.gizmochina.com/2023/01/27/chuwi-hipad-xpro-tablet-launched/"
+      ],
+      "featureLinks": {
+        "battery": "https://www.gizmochina.com/2023/01/27/chuwi-hipad-xpro-tablet-launched/"
+      }
+    },
+    {
+      "id": "tab-agm-pad-t2-lte",
+      "name": "AGM Pad T2 LTE",
+      "launch": "Sep 2024",
+      "spec": "https://www.agmmobile.com/products/agm-pad-t2",
+      "price": "—",
+      "end": "Unknown",
+      "rom": "No known support",
+      "linux": "No known support",
+      "unlock": "Unverified",
+      "unlockStatus": "Inconclusive",
+      "android": "Android 14",
+      "size": 11,
+      "resolution": "1920 × 1200",
+      "chip": "MediaTek Helio G91",
+      "ram": "4",
+      "storage": "256",
+      "battery": 8000,
+      "verified": {
+        "manufacturerSupport": "2026-12-21",
+        "lineageOS": "2026-12-21",
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
+      },
+      "weight": 502,
+      "hz": 60,
+      "watts": 18,
+      "storageType": "eMMC 5.1",
+      "brightness": "500",
+      "refs": [
+        "https://eu.agmmobile.com/pages/security-support-policy/"
+      ],
+      "reviews": [
+        [
+          "https://www.smartzone.de/agm-pad-t2-im-test-ein-guenstiges-medientablet/",
+          1356
+        ]
+      ],
+      "testUrl": "https://www.smartzone.de/agm-pad-t2-im-test-ein-guenstiges-medientablet/",
+      "antutu10": 242571
+    },
+    {
+      "id": "tab-agm-pad-p3",
+      "name": "AGM Pad P3",
+      "launch": "Aug 2026",
+      "spec": "https://www.agmmobile.com/products/agm-pad-p3-compact-rugged-tablet",
+      "price": "—",
+      "end": "Unknown",
+      "rom": "No known support",
+      "linux": "No known support",
+      "unlock": "Unverified",
+      "unlockStatus": "Inconclusive",
+      "android": "Android 16",
+      "size": 8.68,
+      "resolution": "1340 × 800",
+      "chip": "MediaTek Helio G99",
+      "ram": "6",
+      "storage": "128",
+      "battery": 7200,
+      "verified": {
+        "manufacturerSupport": "2026-12-21",
+        "lineageOS": "2026-12-21",
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
+      },
+      "hz": 120,
+      "weight": 540,
+      "watts": 18,
+      "bluetooth": "5.2",
+      "storageType": "UFS 2.2",
+      "featureLinks": {
+        "storageType": "https://www.smartzone.de/agm-pad-p3-im-test/"
+      },
+      "refs": [
+        "https://prtimes.com/main/html/rd/p/000000081.000133655.html"
+      ],
+      "reviews": [
+        [
+          "https://www.smartzone.de/agm-pad-p3-im-test/",
+          2017
+        ]
+      ],
+      "testUrl": "https://www.smartzone.de/agm-pad-p3-im-test/",
+      "antutu10": 422723
+    },
+    {
+      "id": "tab-n-one-npad-x1",
+      "name": "N-One NPad X1",
+      "launch": "Jan 2024",
+      "spec": "https://www.smartzone.de/n-one-npad-x1-im-test/",
+      "price": "—",
+      "end": "Unknown",
+      "rom": "No known support",
+      "linux": "No known support",
+      "unlock": "Unverified",
+      "unlockStatus": "Inconclusive",
+      "android": "Android 13",
+      "size": 11,
+      "resolution": "2000 × 1200",
+      "chip": "MediaTek Helio G99",
+      "ram": "8",
+      "storage": "128",
+      "battery": 8600,
+      "verified": {
+        "manufacturerSupport": "2026-12-21",
+        "lineageOS": "2026-12-21",
+        "alternativeOS": "2026-12-21",
+        "bootloader": "2026-12-21"
+      },
+      "weight": 525,
+      "watts": 18,
+      "refs": [
+        "https://www.notebookcheck.net/N-One-NPad-X1-Cheap-Android-tablet-for-high-resolution-media-playback-launches-with-dual-SIM.794165.0.html"
+      ],
+      "reviews": [
+        [
+          "https://www.smartzone.de/n-one-npad-x1-im-test/",
+          1883
+        ]
+      ],
+      "antutu10": 397600,
+      "testUrl": "https://www.smartzone.de/n-one-npad-x1-im-test/",
+      "runs": [
+        [
+          "7623927",
+          1860
+        ]
+      ],
+      "benchmarkModel": "N-one Npad X1"
     }
   ]
 }
