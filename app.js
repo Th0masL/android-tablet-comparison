@@ -471,7 +471,7 @@ function initialize(snapshotYear) {
 
   // Upgrade single-choice markup while retaining the values used by existing links.
   const multi=new Map();
-  for(const id of ['brand','rom','linuxStatus']){
+  for(const id of ['brand','year','security','rom','linuxStatus','bootStatus','maker','gpuFamily','drive','size','panel']){
     const select=$('#'+id);
     const title=select.parentElement.firstChild.textContent;
     const widget=document.createElement('details');
@@ -486,7 +486,8 @@ function initialize(snapshotYear) {
       panel.firstChild.prepend(label);
       exclude=label.firstChild;
     }
-    const items=[...select.options].slice(1).map(option=>{
+    const empty=[...select.options].find(option=>!option.value).textContent;
+    const items=[...select.options].filter(option=>option.value).map(option=>{
       const label=document.createElement('label');
       label.innerHTML='<input type="checkbox"><span></span><small></small>';
       label.firstChild.value=option.value;
@@ -498,13 +499,27 @@ function initialize(snapshotYear) {
       for(const item of items) item.input.checked=false;
       if(exclude) exclude.checked=false;
     };
+    if(id==='year'){
+      widget.querySelector('button').textContent=empty;
+      // A rolling range would mask individual years within it.
+      const range=v=>v==='recent' || v.startsWith('from');
+      panel.oninput=({target})=>{
+        if(target.checked) for(const {input} of items){
+          if(input!==target && (range(target.value)||range(input.value))) input.checked=false;
+        }
+      };
+    }
+    const reset=()=>{
+      clear();
+      if(id==='year') items.find(item=>item.value==='recent').input.checked=true;
+    };
     widget.querySelector('button').onclick=()=>{clear();render()};
     const done=document.createElement('button');
     done.type='button';
     done.textContent='Done';
     done.onclick=()=>{widget.open=false;widget.querySelector('summary').focus()};
     panel.firstChild.append(done);
-    multi.set(id,{title,widget,items,exclude,clear,empty:select.options[0].textContent});
+    multi.set(id,{title,widget,items,exclude,clear,reset,empty,advanced:!!select.closest('#extra')});
     select.parentElement.replaceWith(widget);
     widget.id=id;
   }
@@ -530,9 +545,17 @@ function initialize(snapshotYear) {
 
   function filterRows({ranking,reference,offers,view}){
     const value=Object.fromEntries(filterControls.map(el=>[el.id,el.value]));
-    const needle=value.query.trim().toLowerCase();
+    const terms=value.query.toLowerCase().match(/\S+/g) || [];
+    // A model number like 10 should not match the 10 inside T1101 in a multi-word query.
+    const checks=terms.map(term=>{
+      if(terms.length>1 && /^\d+$/.test(term)){
+        const number=new RegExp('(?:^|[^0-9])'+term+'(?![0-9])');
+        return text=>number.test(text);
+      }
+      return text=>text.includes(term);
+    });
     const matches={
-      query:t=>t.searchText.includes(needle),
+      query:t=>checks.every(check=>check(t.searchText)),
       brand:(t,v)=>t.brand===v,
       rom:(t,v)=>v==='evidence'?['Official','Unofficial'].includes(t.type):t.type===v,
       linuxStatus:(t,v)=>v==='native'?t.nativeLinux:t.linuxStatus===v,
@@ -588,7 +611,14 @@ function initialize(snapshotYear) {
       const summary=group.widget.querySelector('summary span');
       summary.textContent=(exclude && chosen.length?'Except ':'')+(chosen.length===1?chosen[0].label:chosen.length?chosen.length+' selected':group.empty);
       if(chosen.length) rules.push([key,t=>chosen.some(item=>matches[key](t,item.value))!==Boolean(exclude)]);
-      for(const item of chosen) add(label,item.label,()=>{item.input.checked=false},key==='linuxStatus');
+      if(key==='year' && !chosen.length) add(label,group.empty,group.reset);
+      for(const item of chosen){
+        if(key==='year' && item.value==='recent') continue;
+        add(label,item.label,()=>{
+          item.input.checked=false;
+          if(chosen.length===1) group.reset();
+        },group.advanced);
+      }
       for(const item of group.items) tests.push([key,t=>matches[key](t,item.value),count=>{
         item.count.textContent=count;
         item.input.disabled=!count && !item.input.checked;
@@ -701,6 +731,10 @@ function initialize(snapshotYear) {
     }
     for(const [key,group] of multi){
       for(const item of group.items) if(item.input.checked) params.append(key,item.value);
+      if(key==='year'){
+        if(!params.has(key)) params.set(key,'');
+        else if(params.get(key)==='recent') params.delete(key);
+      }
       if(group.exclude?.checked && params.has(key)) params.set('excludeBrands','1');
     }
     for(const el of document.querySelectorAll('#requirements input:checked')) params.append('need',el.value);
@@ -731,6 +765,7 @@ function initialize(snapshotYear) {
     }
     for(const [key,group] of multi){
       const selected=params.getAll(key);
+      if(!selected.length){group.reset();continue}
       for(const item of group.items) item.input.checked=selected.includes(item.value);
       if(group.exclude) group.exclude.checked=params.get('excludeBrands')==='1' && selected.length>0;
     }
@@ -754,7 +789,7 @@ function initialize(snapshotYear) {
     sort=params.get('sort')||'support';
     direction=params.get('order')==='1'?1:-1;
     $('#more').ariaExpanded=String($('#view').selectedIndex===2 ||
-      params.has('linuxStatus') || advanced.some(el=>el.value!==defaults.get(el)));
+      [...multi.values()].some(g=>g.advanced && g.items.some(i=>i.input.checked)) || advanced.some(el=>el.value!==defaults.get(el)));
   }
   const presetKey='tablet-filter-presets-v1';
   const presetDialog=$('#presets');
@@ -1022,8 +1057,8 @@ function initialize(snapshotYear) {
   $('form').onsubmit=e=>e.preventDefault();
   $('form').oninput=event=>{
     const id=event.target.id;
-    if(id==='minSize'||id==='maxSize') $('#size').value='';
-    if(id==='size') $('#minSize').value=$('#maxSize').value='';
+    if(id==='minSize'||id==='maxSize') multi.get('size').clear();
+    if(event.target.closest('#size')) $('#minSize').value=$('#maxSize').value='';
     render();
   };
   $('#benchmark').onchange=()=>{
@@ -1036,7 +1071,7 @@ function initialize(snapshotYear) {
     event.preventDefault();
     $('#labFilters').open=false;
     for(const el of controls) el.value=defaults.get(el);
-    for(const group of multi.values()) group.clear();
+    for(const group of multi.values()) group.reset();
     $('#rankOffers').checked=false;
     applyWeights([]);
     expandWeights(false);

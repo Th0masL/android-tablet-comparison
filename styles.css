@@ -232,13 +232,14 @@ form:has(#more[aria-expanded=false]) .secondary{display:none}
 #labFilters summary{cursor:pointer;font-weight:600}
 #labFilters div{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
 .multi{position:relative;min-width:0;font-size:12px}
-.multi summary{list-style:none;color:inherit}
+.multi summary{list-style:none;color:inherit;cursor:pointer}
+.multi summary b::after{content:"";display:inline-block;width:11px;height:10px;margin-left:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 12'%3E%3Cpath d='M1 2l1.5 1.5L5 1M7 2.5h6M1 8l1.5 1.5L5 7M7 8.5h6' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") center/contain no-repeat}
 .multi summary b{font-weight:600}
 .multi summary span{position:relative;display:block;padding:0 22px 0 8px;line-height:31px;height:33px;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;border-radius:6px;border:1px solid var(--color-border-strong);background:var(--paper)}
 .multi summary span:after{content:'';position:absolute;top:11px;right:9px;width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0}
 .multi[open] summary span{border-color:var(--color-primary)}
 .choices{position:absolute;left:0;top:calc(100% + 4px);z-index:9;width:min(254px,85vw);max-height:46vh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--rule);border-radius:8px;box-shadow:var(--shadow-md);background:var(--paper);padding:0 8px 8px}
-#rom .choices{left:auto;right:0}
+#rom .choices,#year .choices,#gpuFamily .choices,#panel .choices,#linuxStatus .choices{left:auto;right:0}
 .choices label,.choiceTools{display:flex;align-items:center;gap:8px;min-height:31px}
 .choices label{padding:4px;cursor:pointer}
 .choices label:hover{background:var(--wash)}
@@ -263,7 +264,6 @@ form:has(#more[aria-expanded=false]) .secondary{display:none}
 }
 @media(max-width:700px){
   #openPresets{grid-column:span 2}
-  #linuxStatus .choices{left:auto;right:0}
   #rom .choices{left:auto;right:0}
   #requirements{width:auto}
 }
