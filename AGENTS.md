@@ -2,6 +2,10 @@
 
 Keep the site static, English-language and usable on GitHub Pages. Cover Android and Fire OS tablets released internationally or for markets such as the US and Europe since 2024. Preserve older reference devices. Exclude China-only releases and local seller listings.
 
+## Buying advice
+
+For tablet recommendations, follow [RECOMMENDATIONS.md](RECOMMENDATIONS.md). Use the catalog read-only and separate confirmed matches from candidates with unresolved requirements. The editing and maintenance checks below apply to repository changes.
+
 ## Before editing
 
 - Read README.md for the schema and MAINTENANCE.md for research steps, review intervals and reporting.

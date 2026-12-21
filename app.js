@@ -51,6 +51,7 @@ async function loadCatalog(file) {
     return;
   }
   tablets=catalog.tablets;
+  $('#freshness').hidden=false;
   $('#updated').dateTime=catalog.updated;
   $('#updated').textContent=new Date(catalog.updated).toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'});
   initialize(Number(catalog.updated.slice(0,4)));
@@ -78,6 +79,7 @@ function initialize(snapshotYear) {
     const panel=t.displayKind||'';
     t.panel=/OLED/i.test(panel)?'oled':/LCD|IPS/i.test(panel)?'lcd':/E Ink/i.test(panel)?'ink':'';
     t.ppi=Math.round(Math.hypot(w,h)/t.size);
+    t.launchAndroid=Number(t.android?.match(/^Android (\d+)/)?.[1])||null;
     t.year=Number(t.launch.match(/20[0-9]{2}/)[0]);
     t.release=t.year*12+monthNumber(t.launch);
     t.date=t.build || t.releaseDate || null;
@@ -99,12 +101,25 @@ function initialize(snapshotYear) {
     $('#security').add(new Option('Into '+year+' or later',year));
   }
   const recentYears=[...new Set(tablets.map(t=>t.year).filter(y=>y>=2024))].sort((a,b)=>b-a);
-  for (const year of recentYears) $('#year').add(new Option(year,year),$('#year option[value=older]'));
+  const yearSelect=$('#year');
+  const older=yearSelect.querySelector('[value=older]');
+  for(const year of recentYears.filter(y=>y>2024).reverse()){
+    yearSelect.add(new Option(year+' onwards','from'+year),older);
+  }
+  const exactYears=document.createElement('optgroup');
+  exactYears.label='Exact year';
+  yearSelect.append(exactYears);
+  for(const year of recentYears) exactYears.append(new Option(year,year));
+  for(const version of [...new Set(tablets.map(t=>t.launchAndroid).filter(Boolean))].sort((a,b)=>a-b)){
+    $('#androidMin').add(new Option('Android '+version+'+',version));
+  }
   for(const brand of [...new Set(tablets.map(t=>t.brand))].sort()) $('#brand').add(new Option(brand,brand));
   function matchesSecurity(t,filter) {
     switch(filter) {
       case '': return true;
       case 'known': return t.published;
+      case 'active': return remainingMonths(t)>0;
+      case 'expired': return t.published && !t.minimum && deadlinePassed(t);
       case 'conflict': return Boolean(t.conflictUrl);
       case 'duration': return Boolean(t.duration);
       case 'estimate': return t.end.includes('?');
@@ -135,11 +150,14 @@ function initialize(snapshotYear) {
     const deadline=t.support-(/^Q/.test(t.end)?2:0);
     return Math.max(0,deadline-currentMonth);
   }
+  function deadlinePassed(t) {
+    return t.support+(/^20\d\d$/.test(t.end)?11:0)<currentMonth;
+  }
   function timeLeft(t) {
     const n=remainingMonths(t);
     if(n===null) return '';
     const period=[n>=12?Math.floor(n/12)+'y':'',n%12?n%12+'m':''].filter(Boolean).join(' ');
-    const past=t.support+(/^20\d\d$/.test(t.end)?11:0)<currentMonth;
+    const past=deadlinePassed(t);
     const text=n?(t.minimum?'≥ ':'')+period+' left':t.minimum?'Check minimum':
       past?'Date passed':/^Q|^20/.test(t.end)?'Check exact date':'This month';
     return '<small class="left">'+text+'</small>';
@@ -283,7 +301,7 @@ function initialize(snapshotYear) {
     ['Energy','energyClass','Energy A–C',v=>v<='C'],['Drops','dropClass','Drop class A–B',v=>v<='B'],
     ['Protection','ipRating','IP68',v=>v==='IP68'],['Updates','euYears','6+ EU update years',v=>v>=6]];
   $('#requirements').innerHTML=requirements.map(([,key,label])=>
-    `<label><input type="checkbox" value="${key}">${label}</label>`).join('')+'<button>Clear features</button>';
+    `<label><input type="checkbox" value="${key}">${label}<small></small></label>`).join('')+'<button>Clear features</button>';
   function clearFeatures(){
     $('#requirements').querySelectorAll('input').forEach(el=>el.checked=false);
   }
@@ -428,8 +446,214 @@ function initialize(snapshotYear) {
     [overview[0],euLabels[0],euLabels[1],...longevity.slice(2),...euLabels.slice(2)],
     [overview[0],...rankingColumns,overview[3],overview[7],['Price','rankingPrice',t=>usingOffers() && t.local?'€'+t.local+'<small>My price</small>':overview[2][2](t)],hardware[1],hardware[2],hardware[3],hardware[5],hardware[4],overview[1],alternatives[0],...connectivity.filter(([,key])=>['pen','videoOut'].includes(key))]];
   let sort = 'support', direction = -1;
-  const controls=[...document.querySelectorAll('form input, form select, #view, #benchmark, #minEvidence')];
+  const makers=[
+    ['Qualcomm',/Snapdragon|Qualcomm|Dragonwing/i],['MediaTek',/MediaTek|Dimensity|Helio|Kompanio/i],
+    ['Samsung',/Exynos/i],['Google',/Tensor/i],['Unisoc',/Unisoc/i],
+    ['Rockchip',/Rockchip/i],['Allwinner',/Allwinner/i]
+  ];
+  const wifiLevel=value=>['5','6','6E','7'].indexOf(value?.split(' ')[0]);
+  for(const t of tablets){
+    t.maker=makers.find(([,pattern])=>pattern.test(t.chip))?.[0];
+    t.gpuFamily=t.gpu?.match(/Adreno|Mali|Immortalis|Xclipse|PowerVR|IMG/i)?.[0];
+    t.ufs=t.storageType?.startsWith('UFS')?Math.max(0,...Array.from(t.storageType.matchAll(/\b(\d)\.\d/g),m=>Number(m[1]))):0;
+    t.coreComplete=Boolean(t.chip!=='—' && !/^octa-core/i.test(t.chip) && t.size && t.resolution &&
+      t.hz && t.memory && t.capacity && t.battery && t.watts && t.weight);
+    t.extendedComplete=Boolean(t.coreComplete && t.displayKind && t.gpu && t.storageType && t.wifi && t.bluetooth);
+    t.searchText=[t.brand,t.name,t.code,t.model,t.playDevice,t.chip,t.project,
+      t.linux && t.linux!=='No known support'?'Linux '+linuxLabels[t.linux]:'',t.rom,t.android,t.launch,
+      t.alias,t.euModel,t.region,t.category,t.displayKind,t.storageType,t.wifi,t.gpu,t.hdr].join(' ').toLowerCase();
+  }
+  for(const [id,key] of [['maker','maker'],['gpuFamily','gpuFamily'],['btMin','bluetooth']]){
+    for(const value of [...new Set(tablets.map(t=>t[key]).filter(Boolean))].sort()){
+      $('#'+id).add(new Option(value+(id==='btMin'?'+':''),value));
+    }
+  }
+
+  // Upgrade single-choice markup while retaining the values used by existing links.
+  const multi=new Map();
+  for(const id of ['brand','rom','linuxStatus']){
+    const select=$('#'+id);
+    const title=select.parentElement.firstChild.textContent;
+    const widget=document.createElement('details');
+    widget.className='multi';
+    widget.innerHTML='<summary><b></b><span></span></summary><div class="choices"><div class="choiceTools"><button type="button">Clear</button></div></div>';
+    widget.querySelector('b').textContent=title;
+    const panel=widget.querySelector('.choices');
+    let exclude;
+    if(id==='brand'){
+      const label=document.createElement('label');
+      label.innerHTML='<input type="checkbox" id="excludeBrands">Exclude selected';
+      panel.firstChild.prepend(label);
+      exclude=label.firstChild;
+    }
+    const items=[...select.options].slice(1).map(option=>{
+      const label=document.createElement('label');
+      label.innerHTML='<input type="checkbox"><span></span><small></small>';
+      label.firstChild.value=option.value;
+      label.querySelector('span').textContent=option.textContent;
+      panel.append(label);
+      return {input:label.firstChild,count:label.lastChild,value:option.value,label:option.textContent};
+    });
+    const clear=()=>{
+      for(const item of items) item.input.checked=false;
+      if(exclude) exclude.checked=false;
+    };
+    widget.querySelector('button').onclick=()=>{clear();render()};
+    const done=document.createElement('button');
+    done.type='button';
+    done.textContent='Done';
+    done.onclick=()=>{widget.open=false;widget.querySelector('summary').focus()};
+    panel.firstChild.append(done);
+    multi.set(id,{title,widget,items,exclude,clear,empty:select.options[0].textContent});
+    select.parentElement.replaceWith(widget);
+    widget.id=id;
+  }
+  document.addEventListener('click',event=>{
+    for(const {widget} of multi.values()) if(!widget.contains(event.target)) widget.open=false;
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape') for(const {widget} of multi.values()) if(widget.open){
+      widget.open=false;
+      widget.querySelector('summary').focus();
+    }
+  });
+
+  $('#labFilters div').innerHTML=labMetrics.map(([title,key])=>
+    '<label>'+title+'<input type="number" min="0" placeholder="Any" id="'+key+'"></label>').join('');
+  const controls=[...document.querySelectorAll('form input:not([type=checkbox]), form select, #view, #benchmark, #minEvidence')];
   const defaults=new Map(controls.map(el=>[el,el.value]));
+  const advanced=controls.filter(el=>el.closest('#extra'));
+  const filterControls=controls.filter(el=>el.id!=='view');
+  const featureInputs=[...document.querySelectorAll('#requirements input')];
+  const facets=[...document.querySelectorAll('form select'),$('#minEvidence')];
+
+
+  function filterRows({ranking,reference,offers,view}){
+    const value=Object.fromEntries(filterControls.map(el=>[el.id,el.value]));
+    const needle=value.query.trim().toLowerCase();
+    const matches={
+      query:t=>t.searchText.includes(needle),
+      brand:(t,v)=>t.brand===v,
+      rom:(t,v)=>v==='evidence'?['Official','Unofficial'].includes(t.type):t.type===v,
+      linuxStatus:(t,v)=>v==='native'?t.nativeLinux:t.linuxStatus===v,
+      year:(t,v)=>v==='older'?t.year<2024:v==='recent'?t.year>=2024:v.startsWith('from')?t.year>=Number(v.slice(4)):t.year===Number(v),
+      security:matchesSecurity,
+      remaining:(t,v)=>remainingMonths(t)>=Number(v),
+      size:(t,v)=>v===(t.size<10?'small':t.size<12?'medium':'large'),
+      weight:(t,v)=>t.weight!=null && t.weight<=Number(v),
+      performance:(t,v)=>v==='measured'?Boolean(evidence.get(t.id).sources):
+        v==='reference'?Boolean(reference && t.score>=reference):t.score>=Number(v),
+      budget:(t,v)=>((view===2?t.local:offers?t.rankingPrice:t.euros)??Infinity)<=Number(v),
+      pixels:(t,v)=>{
+        const [long,short]=v.split('x').map(Number);
+        return t.longEdge>=long && t.shortEdge>=short;
+      },
+      wifiMin:(t,v)=>wifiLevel(t.wifi)>=wifiLevel(v),
+      drive:(t,v)=>v==='UFS'||v==='eMMC'?t.storageType?.startsWith(v):t.ufs>=Number(v),
+      complete:(t,v)=>v==='core'?t.coreComplete:t.extendedComplete
+    };
+    for(const key of ['maker','gpuFamily','panel','bootStatus']) matches[key]=(t,v)=>t[key]===v;
+    const numbers={ram:'memory',storage:'capacity',minScore:'score',minValue:'value',
+      androidMin:'launchAndroid',refresh:'hz',btMin:'bluetooth',minEvidence:'completeness'};
+    for(const [,key] of labMetrics) numbers[key]=key;
+    for(const key of [...Object.keys(numbers),'ppi','measuredNits','battery','watts','activeMinutes','wifiMinutes','cycles']){
+      matches[key]=(t,v)=>Number(t[numbers[key]||key])>=Number(v);
+    }
+
+    const rules=[];
+    const chips=[];
+    function add(label,text,remove,advanced=false){
+      chips.push({label,text,remove,advanced});
+    }
+    for(const el of filterControls){
+      const key=el.id,v=el.value;
+      if(key==='benchmark'||(key==='minEvidence' && !ranking)) continue;
+      if(el.type==='number' && v && Number(v)<=0 && key!=='budget') continue;
+      if(v!==defaults.get(el)) {
+        const label=el.closest('label').firstChild.textContent;
+        const text=el.selectedOptions?.[0]?.textContent || v;
+        add(label,text,()=>{el.value=defaults.get(el)},el.closest('#extra'));
+      }
+      if(!v || (v==='0' && key!=='budget' && key!=='query') || key==='minSize' || key==='maxSize') continue;
+      rules.push([key,t=>matches[key](t,v)]);
+    }
+    if(value.minSize || value.maxSize){
+      rules.push(['size',t=>t.size>=Number(value.minSize) && (!(Number(value.maxSize)>0) || t.size<=Number(value.maxSize))]);
+    }
+    const tests=[];
+    for(const [key,group] of multi){
+      const chosen=group.items.filter(item=>item.input.checked);
+      const exclude=group.exclude?.checked;
+      const label=exclude?'Exclude brand':group.title;
+      const summary=group.widget.querySelector('summary span');
+      summary.textContent=(exclude && chosen.length?'Except ':'')+(chosen.length===1?chosen[0].label:chosen.length?chosen.length+' selected':group.empty);
+      if(chosen.length) rules.push([key,t=>chosen.some(item=>matches[key](t,item.value))!==Boolean(exclude)]);
+      for(const item of chosen) add(label,item.label,()=>{item.input.checked=false},key==='linuxStatus');
+      for(const item of group.items) tests.push([key,t=>matches[key](t,item.value),count=>{
+        item.count.textContent=count;
+        item.input.disabled=!count && !item.input.checked;
+      }]);
+    }
+    let featureCount=0;
+    requirements.forEach(([,key,label,test],i)=>{
+      const el=featureInputs[i],id='need:'+key;
+      const match=t=>t[key] && (test?test(t[key]):t[key]!=='No');
+      if(el.checked){
+        featureCount++;
+        rules.push([id,match]);
+        add('Feature',label,()=>{el.checked=false});
+      }
+      tests.push([id,match,count=>{
+        el.disabled=!count && !el.checked;
+        el.parentElement.querySelector('small').textContent=count;
+      }]);
+    });
+    $('#features summary').textContent=featureCount?'Features ('+featureCount+')':'Features';
+    for(const el of facets){
+      if(el.id==='minEvidence' && !ranking) continue;
+      for(const option of el.options){
+        const v=option.value;
+        const clear=!v || v==='0';
+        tests.push([el.id,t=>clear || matches[el.id](t,v),count=>{
+          option.disabled=!clear && !option.selected && !count;
+          option.label=option.textContent+(option.selected?'':' ('+count+')');
+        }]);
+      }
+    }
+    // A row that fails just one filter still contributes to alternatives in that group.
+    const rows=[],near=new Map();
+    for(const t of tablets){
+      let failed=null, multiple=false;
+      for(const [key,test] of rules){
+        if(test(t)) continue;
+        if(failed){multiple=true;break}
+        failed=key;
+      }
+      if(multiple) continue;
+      if(!failed) rows.push(t);
+      else {
+        if(!near.has(failed)) near.set(failed,[]);
+        near.get(failed).push(t);
+      }
+    }
+    for(const [key,test,update] of tests){
+      update(rows.filter(test).length+(near.get(key)?.filter(test).length||0));
+    }
+    if($('#estimates').checked) add('Benchmark','Include estimates',()=>{$('#estimates').checked=false});
+    const active=chips.filter(c=>c.advanced).length;
+    $('#more').textContent=($('#more').ariaExpanded==='true'?'Fewer filters':'More filters')+(active?' ('+active+')':'');
+    const strip=$('#activeFilters');
+    strip.replaceChildren();
+    for(const {label,text,remove} of chips){
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=label+' · '+text+' ×';
+      button.setAttribute('aria-label','Remove '+label+' filter: '+text);
+      button.onclick=()=>{remove();render();$('#more').focus({preventScroll:true})};
+      strip.append(button);
+    }
+    return rows;
+  }
   const storageKey='tablet-view-v1';
   const priceKey='tablet-prices-v1';
   function read(key) {
@@ -475,6 +699,10 @@ function initialize(snapshotYear) {
       if(shared && el.id==='budget' && ($('#view').selectedIndex===2 || usingOffers())) continue;
       if(el.value!==defaults.get(el)) params.set(el.id,el.value);
     }
+    for(const [key,group] of multi){
+      for(const item of group.items) if(item.input.checked) params.append(key,item.value);
+      if(group.exclude?.checked && params.has(key)) params.set('excludeBrands','1');
+    }
     for(const el of document.querySelectorAll('#requirements input:checked')) params.append('need',el.value);
     for(const [view,changes] of layouts){
       for(const key of changes){
@@ -487,10 +715,11 @@ function initialize(snapshotYear) {
     params.set('order',direction);
     return params.toString();
   }
-  function restore() {
+  function restore(savedFilters) {
     const hash=location.hash.slice(1);
-    const params=new URLSearchParams(hash.startsWith('compare=1&')?hash:read(storageKey)||'');
+    const params=savedFilters||new URLSearchParams(hash.startsWith('compare=1&')?hash:read(storageKey)||'');
     $('#rankOffers').checked=false;
+    $('#labFilters').open=labMetrics.some(([,key])=>params.has(key));
     applyWeights((params.get('weights')||'').split(',').map(Number));
     expandWeights(profile.value==='Custom');
     $('#estimates').checked=params.get('estimates')==='1';
@@ -498,6 +727,12 @@ function initialize(snapshotYear) {
       const value=params.get(el.id)??defaults.get(el);
       el.value=value;
       if(el.tagName==='SELECT' && el.selectedIndex<0) el.value=defaults.get(el);
+      if(el.type==='number' && el.value==='0' && el.id!=='budget') el.value='';
+    }
+    for(const [key,group] of multi){
+      const selected=params.getAll(key);
+      for(const item of group.items) item.input.checked=selected.includes(item.value);
+      if(group.exclude) group.exclude.checked=params.get('excludeBrands')==='1' && selected.length>0;
     }
     for(const el of document.querySelectorAll('#requirements input')) el.checked=params.getAll('need').includes(el.value);
     layouts.clear();
@@ -519,8 +754,68 @@ function initialize(snapshotYear) {
     sort=params.get('sort')||'support';
     direction=params.get('order')==='1'?1:-1;
     $('#more').ariaExpanded=String($('#view').selectedIndex===2 ||
-      [...document.querySelectorAll('#extra select,#extra input')].some(el=>el.value!==defaults.get(el)));
+      params.has('linuxStatus') || advanced.some(el=>el.value!==defaults.get(el)));
   }
+  const presetKey='tablet-filter-presets-v1';
+  const presetDialog=$('#presets');
+  let saved=[];
+  try {
+    const data=JSON.parse(read(presetKey));
+    if(Array.isArray(data)) saved=data.filter(p=>typeof p?.name==='string' && typeof p.filters==='string');
+  } catch {}
+  function storePresets(next){
+    try { localStorage.setItem(presetKey,JSON.stringify(next)) }
+    catch {
+      $('#presetStatus').textContent='Browser storage unavailable. Preset changes could not be saved.';
+      return;
+    }
+    saved=next;
+    $('#presetName').value='';
+    listPresets();
+  }
+  function listPresets(){
+    const list=$('#presetList');
+    list.replaceChildren();
+    $('#presetStatus').textContent=saved.length?'Choose a preset to apply it.':'No saved presets yet.';
+    for(const preset of saved){
+      const row=document.createElement('div');
+      const apply=document.createElement('button'),remove=document.createElement('button');
+      apply.textContent=preset.name;
+      apply.onclick=()=>{
+        // Keep the current table layout and comparison selection.
+        const params=new URLSearchParams(state());
+        for(const key of filterKeys) params.delete(key);
+        for(const [key,v] of new URLSearchParams(preset.filters)) if(filterKeys.has(key)) params.append(key,v);
+        restore(params);
+        presetDialog.close();
+        render();
+      };
+      remove.textContent='Delete';
+      remove.setAttribute('aria-label','Delete '+preset.name);
+      remove.onclick=()=>{
+        if(confirm('Delete preset “'+preset.name+'”?')) storePresets(saved.filter(p=>p!==preset));
+      };
+      row.append(apply,remove);
+      list.append(row);
+    }
+  }
+  const filterKeys=new Set([...filterControls.map(el=>el.id),...multi.keys(),'excludeBrands','need','estimates']);
+  $('#openPresets').onclick=()=>{
+    listPresets();
+    presetDialog.showModal();
+    $('#presetName').focus();
+  };
+  $('#closePresets').onclick=()=>presetDialog.close();
+  $('#presetName').onkeydown=event=>{if(event.key==='Enter') $('#savePreset').click()};
+  $('#savePreset').onclick=()=>{
+    const name=$('#presetName').value.trim();
+    if(!name){$('#presetStatus').textContent='Enter a preset name.';return}
+    const existing=saved.find(p=>p.name.toLowerCase()===name.toLowerCase());
+    if(existing && !confirm('Replace preset “'+existing.name+'”?')) return;
+    const params=new URLSearchParams();
+    for(const [key,v] of new URLSearchParams(state(true))) if(filterKeys.has(key)) params.append(key,v);
+    storePresets([...saved.filter(p=>p!==existing),{name,filters:params.toString()}]);
+  };
   restore();
   window.addEventListener('hashchange',()=>{restore();render()});
   $('#actions').hidden=false;
@@ -594,12 +889,9 @@ function initialize(snapshotYear) {
     const option=performance.querySelector('[value=reference]');
     option.disabled=option.hidden=!reference;
     if(!reference && performance.value==='reference') performance.value='0';
-    const measuredOnly=performance.value==='measured';
-    const minimum=performance.value==='reference'?reference:Number(performance.value);
     const include=$('#estimates').checked;
     const ranking=$('#view').value==='Ranking';
     $('#ranking').hidden=!ranking;
-    const evidenceFloor=ranking?Number($('#minEvidence').value):0;
     const weights=priorities(), offers=usingOffers();
     for(const t of tablets) {
       const entry=evidence.get(t.id);
@@ -623,10 +915,8 @@ function initialize(snapshotYear) {
     table.style.minWidth=view===0?required+'px':'';
     $('#picker summary').textContent=layout().size?'Columns ('+columns.length+')':'Columns';
     if(!columns.some(([,key])=>key===sort)){sort='name';direction=1}
-    const activeFilters=[...document.querySelectorAll('#extra select')].filter(el=>el.selectedIndex>0).length+Number(Boolean($('#budget').value));
-    $('#more').textContent=($('#more').ariaExpanded==='true'?'Fewer filters':'More filters')+(activeFilters?' ('+activeFilters+')':'');
-    const size = $('#size').value;
     $('#capLabel').textContent = offers?'Max ranking price':view===2?'Max local price':'Max launch price';
+    $('#sizeError').hidden=!($('#maxSize').value && +$('#minSize').value>+$('#maxSize').value);
     $('#budget').placeholder = view===2?'Any price':'Any price (€)';
     $('#notice').textContent = ['', 'Active use is GSMArena’s mixed-use battery test. EU label cycles and repair class (A is best) can vary by version. Select a linked value for its source.', 'Enter prices in one currency. Press Enter or leave the field to calculate CPU points per 100 currency units. Prices are saved in this browser when available. My prices CSV exports include your prices. Clear the price cap to add more offers.', 'No known support means a dated search found no matching release. Unknown means the search is incomplete. Build dates refer to downloads or release posts. Inconclusive means the search could not establish unlock eligibility. Check region and firmware. Check the linked guide before buying.', 'Features → Native Linux includes reported boots and desktops. Linux desktop narrows this to graphical desktops. Ports can be experimental and installation may erase data. Android VMs run inside Android. No known support means a dated search found no matching port. Unknown means the search is incomplete.', 'Launch prices vary by market. Value is calculated for euro prices only.', 'Search by model number or device ID. A single ID can cover multiple editions. Enterprise dates apply to the listed configurations and can differ from a consumer policy.', 'Click a feature for its source. A dash means unverified. Filters require all selected features.', 'Dates show the last documented check. Review due follows the suggested interval. Undated means no recorded check.',
       'Use Features to require specific benchmarks. Compare scores within one column. UL reports medians of user submissions. Points per €100 use the main GB'+version+' score and euro launch price.',
@@ -635,33 +925,7 @@ function initialize(snapshotYear) {
     if(ranking) $('#notice').textContent=offers?
       'My prices must be in euros. Missing offers use launch prices. CSV includes your offers. Shared links use launch prices only.':
       'Ranking uses euro launch prices. Weights add up to 100%. Battery and Display use specifications. Lab tests have separate weights.';
-    const q = $('#query').value.trim().toLowerCase();
-    const cap = $('#budget').value;
-    const year=$('#year').value, security=$('#security').value;
-    const requiredFeatures=[...document.querySelectorAll('#requirements input:checked')].map(el=>requirements.find(([,key])=>key===el.value));
-    $('#features summary').textContent=requiredFeatures.length?'Features ('+requiredFeatures.length+')':'Features';
-    const panel=$('#panel').value;
-    const [longEdge,shortEdge]=($('#pixels').value||'0x0').split('x').map(Number);
-    const minimums=['ppi','measuredNits','battery','watts','activeMinutes','wifiMinutes','cycles']
-      .map(key=>[key,Number($('#'+key).value)]).filter(([,min])=>min>0);
-    const rows = tablets.filter(t =>
-      t.completeness>=evidenceFloor &&
-      (!panel || t.panel===panel) && t.longEdge>=longEdge && t.shortEdge>=shortEdge &&
-      minimums.every(([key,min])=>t[key]>=min) &&
-      requiredFeatures.every(([,key,,test])=>t[key] && (test?test(t[key]):t[key]!=='No')) &&
-      (!year || (year==='recent'?t.year>=2024:year==='older'?t.year<2024:t.year===+year)) &&
-      (!size || size === (t.size<10?'small':t.size<12?'medium':'large')) &&
-      (!$('#weight').value || t.weight!=null && t.weight <= +$('#weight').value) &&
-      matchesSecurity(t,security) && (!$('#remaining').value || remainingMonths(t)>=+$('#remaining').value) &&
-      t.capacity >= +$('#storage').value &&
-      (t.hz || 0) >= +$('#refresh').value &&
-      (measuredOnly?evidence.get(t.id).sources:(t.score||0)>=minimum) &&
-      [t.brand,t.name,t.code,t.model,t.playDevice,t.chip,t.project,t.linux && t.linux!=='No known support'?'Linux '+linuxLabels[t.linux]:'',t.rom,t.android,t.launch,t.alias,t.euModel,t.region,t.category,t.displayKind,t.storageType,t.wifi,t.gpu,t.hdr].join(' ').toLowerCase().includes(q) &&
-      (!$('#brand').value || t.brand === $('#brand').value) &&
-      (!$('#linuxStatus').value || ($('#linuxStatus').value==='native'?t.nativeLinux:t.linuxStatus===$('#linuxStatus').value)) &&
-      (!$('#bootStatus').value || t.bootStatus===$('#bootStatus').value) &&
-      (!$('#rom').value || t.type === $('#rom').value || ($('#rom').value==='evidence' && ['Official','Unofficial'].includes(t.type))) &&
-      (!cap || ((view===2?t.local:offers?t.local||t.euros:t.euros) ?? Infinity) <= +cap) && t.memory >= +$('#ram').value);
+    const rows=filterRows({ranking,reference,offers,view});
     rows.sort((a,b)=>{
       if(sort==='linux'){
         const rank={Desktop:7,Boot:6,Development:5,VM:4,Container:3,'Non-booting':2,'No known support':1};
@@ -708,7 +972,7 @@ function initialize(snapshotYear) {
       const active=key===sort;
       const width=view===0?`style="width:${100*widthFor(key)/required}%"`:'';
       const label=view===0?headings[key]||title:title;
-      return `<th ${width} aria-sort="${active?(direction===1?'ascending':'descending'):'none'}"><button data-key="${key}" aria-label="${title}" title="Sort by ${title}">${label}<span>${active?(direction===1?'↑':'↓'):'↕'}</span>${view===0 && units[key]?`<small>${units[key]}</small>`:''}</button></th>`;
+      return `<th class="col-${key}" ${width} aria-sort="${active?(direction===1?'ascending':'descending'):'none'}"><button data-key="${key}" aria-label="${title}" title="Sort by ${title}">${label}<span>${active?(direction===1?'↑':'↓'):'↕'}</span>${view===0 && units[key]?`<small>${units[key]}</small>`:''}</button></th>`;
     }).join('');
     $('tbody').innerHTML = rows.map(t=>`<tr>${columns.map(([,key,cell])=>
       `<td class="col-${key}">${key==='name'?`<label class="device"><input type="checkbox" aria-label="Compare ${t.name}" value="${t.id}" ${chosen.has(t)?'checked':chosen.size>=4?'disabled':''}><span>${cell(t)}</span></label>`:cell(t)}</td>`).join('')}</tr>`).join('') ||
@@ -756,13 +1020,34 @@ function initialize(snapshotYear) {
     render();
   };
   $('form').onsubmit=e=>e.preventDefault();
-  $('form').oninput=render;
+  $('form').oninput=event=>{
+    const id=event.target.id;
+    if(id==='minSize'||id==='maxSize') $('#size').value='';
+    if(id==='size') $('#minSize').value=$('#maxSize').value='';
+    render();
+  };
   $('#benchmark').onchange=()=>{
     if($('#performance').value!=='measured') $('#performance').value='0';
+    $('#minScore').value=$('#minValue').value='';
     render();
   };
   $('#estimates').onchange=render;
-  $('form').onreset=()=>{$('#rankOffers').checked=false;applyWeights([]);expandWeights(false);$('#minEvidence').value='0';$('#benchmark').value='6';$('#estimates').checked=false;clearFeatures();$('#view').selectedIndex=0;$('#more').ariaExpanded='false';layouts.clear();sort='support';direction=-1;queueMicrotask(render)};
+  $('form').onreset=event=>{
+    event.preventDefault();
+    $('#labFilters').open=false;
+    for(const el of controls) el.value=defaults.get(el);
+    for(const group of multi.values()) group.clear();
+    $('#rankOffers').checked=false;
+    applyWeights([]);
+    expandWeights(false);
+    $('#estimates').checked=false;
+    clearFeatures();
+    $('#more').ariaExpanded='false';
+    layouts.clear();
+    sort='support';
+    direction=-1;
+    render();
+  };
   $('#clear').onclick=()=>{chosen.clear();render()};
   $('#compare').onclick=()=>{
     $('#side').innerHTML=[overview[0],...rankingColumns,overview[7],releaseColumn,...overview.slice(1,7),...compatibility,...hardware,...connectivity,...[...components,...labMetrics,labSource,...radios,...media,...longevity,...euLabels].filter(([,key])=>[...chosen].some(t=>t[key])),...identities,...alternatives,...([...chosen].some(t=>t.local)?[['Your price','local',t=>t.local??'—'],priceColumns[1]]:[])].map(([title,,cell])=>

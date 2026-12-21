@@ -7,8 +7,20 @@ h1{font-size:21px;letter-spacing:-.035em;margin:0}
 header span{font-size:12px;color:#b6c7dc;border-left:1px solid #536478;padding-left:14px;margin-left:4px}
 #theme{margin-left:auto;background:#20354e;color:#eef6ff;border-color:#486079;width:auto;color-scheme:dark}
 form{padding:13px 0}
-.primary,.secondary{display:grid;align-items:end;gap:10px;grid-template-columns:1.75fr 1fr 1fr 1.15fr 1fr auto auto}
-.secondary{grid-template-columns:repeat(9,minmax(0,1fr));margin-top:8px}
+.primary{display:grid;align-items:end;gap:10px;grid-template-columns:1.75fr 1fr 1fr 1.15fr 1fr auto auto auto}
+#freshness{color:#c6d6e8;margin-top:2px}
+#updated{color:#91efdb;font-weight:600}
+.secondary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.secondary fieldset{margin:0;padding:10px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;border:1px solid var(--rule);border-radius:8px;background:var(--wash)}
+.secondary legend{font-weight:650;color:var(--color-primary);padding:0 5px}
+.secondary :is(select,input){padding-inline:6px}
+#screenRange{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sizeError{grid-column:1/-1;color:var(--color-warning)}
+#activeFilters:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+#activeFilters button{font-size:12px;height:auto;padding:5px 9px;border-radius:16px;background:var(--color-primary-soft);color:var(--color-primary)}
+@media(max-width:1160px){.secondary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.secondary{grid-template-columns:1fr}}
+@media(max-width:840px){header span{display:none}}
 label{min-width:0;font-size:12px;font-weight:600}
 input,select,button,:is(#picker,#features) summary{font:500 13px var(--font-sans);background:var(--paper);color:inherit;border:1px solid var(--color-border-strong);border-radius:6px;padding:0 9px;height:33px;min-width:0}
 form input,form select{display:block;width:100%;margin-top:3px}
@@ -63,8 +75,8 @@ input[type=checkbox]{width:15px;height:15px;flex:none;margin:0;accent-color:var(
 section table tr>:first-child{padding-left:12px}
 .overview button{font-size:11.5px}
 .overview td{font-size:12px}
-.overview th:not(:last-child){border-right:1px solid var(--rule)}
-.overview td:is(.col-release,.col-size,.col-memory,.col-chip,.col-weight,.col-euros){border-left:1px solid var(--rule)}
+tr>:not(:first-child){border-left:1px solid var(--rule)}
+.overview :is(.col-release,.col-size,.col-memory,.col-chip,.col-weight,.col-euros){border-left-color:var(--color-border-strong)}
 .overview .device{font-size:12.5px}
 .overview .col-support>a{font-weight:700}
 .overview .col-chip a{font-weight:500}
@@ -105,7 +117,7 @@ dialog .scroll{max-height:78vh}
 .overview :is(th,td){padding-block:9px}
 }
 @media(max-width:1050px){
-.primary,.secondary{grid-template-columns:repeat(4,1fr)}
+.primary{grid-template-columns:repeat(4,1fr)}
 .search{grid-column:span 2}
 #coverage{order:5;flex-basis:100%}
 #count{margin-right:auto}
@@ -114,7 +126,7 @@ dialog .scroll{max-height:78vh}
 header span{display:none}
 h1{font-size:17px}
 #theme{width:88px;font-size:12px;padding:0 3px}
-.primary,.secondary{grid-template-columns:1fr 1fr;gap:7px}
+.primary{grid-template-columns:1fr 1fr;gap:7px}
 
 form{padding:9px 0}
 header svg{flex:none;width:26px}
@@ -214,4 +226,44 @@ form:has(#more[aria-expanded=false]) .secondary{display:none}
   .rankTools select{display:block;width:100%;margin:4px 0 0;padding:0 3px}
   #rankHelp{min-width:0}
   #weights label{font-size:11px}
+}
+
+.filterHelp,#labFilters{grid-column:1/-1}
+#labFilters summary{cursor:pointer;font-weight:600}
+#labFilters div{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+.multi{position:relative;min-width:0;font-size:12px}
+.multi summary{list-style:none;color:inherit}
+.multi summary b{font-weight:600}
+.multi summary span{position:relative;display:block;padding:0 22px 0 8px;line-height:31px;height:33px;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;border-radius:6px;border:1px solid var(--color-border-strong);background:var(--paper)}
+.multi summary span:after{content:'';position:absolute;top:11px;right:9px;width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0}
+.multi[open] summary span{border-color:var(--color-primary)}
+.choices{position:absolute;left:0;top:calc(100% + 4px);z-index:9;width:min(254px,85vw);max-height:46vh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--rule);border-radius:8px;box-shadow:var(--shadow-md);background:var(--paper);padding:0 8px 8px}
+#rom .choices{left:auto;right:0}
+.choices label,.choiceTools{display:flex;align-items:center;gap:8px;min-height:31px}
+.choices label{padding:4px;cursor:pointer}
+.choices label:hover{background:var(--wash)}
+.choices small,#requirements small{margin-left:auto;font-variant-numeric:tabular-nums}
+.choices label:has(input:disabled),#requirements label:has(input:disabled){opacity:.6;cursor:default}
+.choiceTools{gap:4px;position:sticky;top:0;background:var(--paper);padding:6px 0;border-bottom:1px solid var(--rule)}
+.choiceTools button:first-of-type{margin-left:auto}
+.choiceTools button{height:26px;font-size:12px}
+#activeFilters button{max-width:100%;overflow-wrap:anywhere}
+#requirements{width:min(390px,90vw)}
+#presets{width:min(460px,94vw)}
+.presetBody{padding:0 14px 14px}
+.presetBody label{display:block;margin:12px 0 8px}
+#presetName{display:block;width:100%;margin-top:4px}
+#savePreset{background:var(--color-primary);color:var(--paper)}
+#presetList{max-height:40vh;overflow:auto}
+#presetList div{display:flex;gap:6px;margin-block:6px}
+#presetList button:first-child{flex:1;text-align:left;height:auto;overflow-wrap:anywhere}
+@media(max-width:1050px){
+  #openPresets{grid-column:span 2}
+  #rom .choices{left:0;right:auto}
+}
+@media(max-width:700px){
+  #openPresets{grid-column:span 2}
+  #linuxStatus .choices{left:auto;right:0}
+  #rom .choices{left:auto;right:0}
+  #requirements{width:auto}
 }

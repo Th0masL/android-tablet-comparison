@@ -42,6 +42,13 @@ async function run() {
       await page.goto(url);
       await page.waitForSelector('section tbody input');
       const count = ()=>page.locator('section tbody input[type=checkbox]').count();
+      async function choose(key,...values){
+        const widget=page.locator('#'+key);
+        await widget.locator('summary').click();
+        await widget.locator('button').first().click();
+        for(const value of values.filter(Boolean)) await widget.locator('input[value="'+value+'"]').check();
+        await page.keyboard.press('Escape');
+      }
       const total = await count();
       console.log(width,total,await page.locator('#count').innerText());
       assert(total>=210);
@@ -85,12 +92,14 @@ async function run() {
       await page.keyboard.press('Escape');
       await page.click('#more');
       for(const [key,value] of Object.entries({panel:'oled',pixels:'1920x1080',ppi:'200',battery:'7000',watts:'25',measuredNits:'400',activeMinutes:'480',wifiMinutes:'900',cycles:'800'})){
-        await page.selectOption('#'+key,value);
+        const set=async v=>page.locator('#'+key).evaluate(e=>e.tagName).then(tag=>
+          tag==='INPUT'?page.fill('#'+key,v):page.selectOption('#'+key,v));
+        await set(value);
         const expected=await page.evaluate(([key,value])=>tablets.filter(t=>t.year>=2024 && (key==='panel'?/OLED/i.test(t.displayKind):
           key==='pixels'?t.resolution.split(' × ').map(Number).sort((a,b)=>b-a).every((n,i)=>n>=[1920,1080][i]):t[key]>=+value)).length,[key,value]);
         assert(expected>0 && expected<total);
         assert.equal(await count(),expected,key);
-        await page.selectOption('#'+key,'');
+        await set('');
       }
       await page.selectOption('#view','Hardware');
       await page.click('#picker summary');
@@ -158,6 +167,91 @@ async function run() {
       assert.equal(await count(),1);
       await page.fill('#query','');
       assert.equal(await page.evaluate(()=>document.body.scrollWidth),width);
+      assert(await page.isVisible('header #updated'));
+      assert.equal(await page.getAttribute('header #updated','datetime'),require('../tablets.json').updated);
+      for(const from of [2025,2026]){
+        await page.selectOption('#year','from'+from);
+        assert.equal(await count(),await page.evaluate(y=>tablets.filter(t=>t.year>=y).length,from));
+      }
+      await page.selectOption('#year','from2025');
+      if(!await page.isVisible('#size')) await page.click('#more');
+      await page.fill('#minSize','10.5');
+      await page.fill('#maxSize','10');
+      assert(await page.isVisible('#sizeError'));
+      assert.equal(await count(),0);
+      await page.fill('#maxSize','12');
+      await page.fill('#weight','575');
+      await page.selectOption('#androidMin','15');
+      const specific=await count();
+      assert(specific>0);
+      assert.equal(specific,await page.evaluate(()=>tablets.filter(t=>t.year>=2025 && t.size>=10.5 && t.size<=12 && t.weight>0 && t.weight<=575 && t.launchAndroid>=15).length));
+      await page.reload();
+      await page.waitForSelector('section tbody input');
+      assert.equal(await page.inputValue('#year'),'from2025');
+      assert.equal(await count(),specific);
+      await page.click('#more');
+      assert.equal(await page.locator('#activeFilters button').count(),5);
+      await page.getByRole('button',{name:/Remove Min screen/}).click();
+      await page.getByRole('button',{name:/Remove Max screen/}).click();
+      assert.equal(await page.inputValue('#minSize'),'');
+      assert.equal(await page.inputValue('#maxSize'),'');
+      await page.click('[type=reset]');
+      assert.equal(await count(),total);
+      await choose('brand','Samsung','Lenovo');
+      const twoBrands=await count();
+      assert.equal(twoBrands,await page.evaluate(()=>tablets.filter(t=>t.year>=2024 && ['Samsung','Lenovo'].includes(t.brand)).length));
+      await page.click('#brand summary');
+      await page.check('#excludeBrands');
+      await page.keyboard.press('Escape');
+      assert.equal(await count(),total-twoBrands);
+      await page.click('#openPresets');
+      await page.fill('#presetName','Travel');
+      await page.click('#savePreset');
+      await page.click('#closePresets');
+      await page.click('[type=reset]');
+      await page.reload();
+      await page.waitForSelector('section tbody input');
+      await page.click('#openPresets');
+      await page.click('#presetList button:first-child');
+      assert.equal(await count(),total-twoBrands);
+      await page.click('#openPresets');
+      page.once('dialog',dialog=>dialog.accept());
+      await page.click('#presetList button:last-child');
+      assert.equal(await page.locator('#presetList div').count(),0);
+      await page.click('#closePresets');
+      await page.click('[type=reset]');
+      await choose('rom','Official','Unofficial');
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2024 && ['Official','Unofficial'].includes(t.type)).length));
+      await page.click('[type=reset]');
+      await page.click('#more');
+      await choose('linuxStatus','Desktop','Boot');
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2024 && t.nativeLinux).length));
+      await choose('linuxStatus');
+      await page.click('#labFilters summary');
+      await page.fill('#wildLifeExtreme','1200');
+      const tested=await page.evaluate(()=>tablets.filter(t=>t.year>=2024 && t.wildLifeExtreme>=1200).length);
+      assert(tested>0 && tested<total);
+      assert.equal(await count(),tested);
+      await page.fill('#wildLifeExtreme','');
+      await page.click('#labFilters summary');
+      for(const [key,value] of Object.entries({maker:'Qualcomm',gpuFamily:'Adreno',wifiMin:'6E',btMin:'5.3',drive:'4',complete:'extended'})){
+        const option=page.locator('#'+key+' option[value="'+value+'"]');
+        const n=await option.evaluate(el=>Number(el.label.match(/\((\d+)\)$/)[1]));
+        await page.selectOption('#'+key,value);
+        assert.equal(await count(),n,key);
+        assert(n>0 && n<total);
+        await page.selectOption('#'+key,'');
+      }
+      for(const [key,v] of Object.entries({ram:7,storage:125,battery:7100,watts:19,minScore:3100,minValue:501})){
+        await page.fill('#'+key,String(v));
+      }
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2024 && t.memory>=7 && t.capacity>=125 &&
+        t.battery>=7100 && t.watts>=19 && t.score>=3100 && t.value>=501).length));
+      assert(await count()>0);
+      await page.selectOption('#benchmark','7');
+      assert.equal(await page.inputValue('#minScore'),'');
+      assert.equal(await page.inputValue('#minValue'),'');
+      await page.click('[type=reset]');
       let sum=0;
       for(const year of await page.evaluate(()=>[...new Set(tablets.filter(t=>t.year>=2024).map(t=>String(t.year)))])){
         await page.selectOption('#year',year);
@@ -192,7 +286,7 @@ async function run() {
       assert.match(missingTerms,/No term found/);
       assert.doesNotMatch(missingTerms,/OnePlus Pad 4|Conflicting (dates|terms)/);
       await page.selectOption('#security','');
-      await page.selectOption('#rom','Unofficial');
+      await choose('rom','Unofficial');
       assert((await count())>=7);
       assert.equal(await page.locator('tbody a[href*="23.2-20260609"]').count(),1);
       assert.equal(await page.locator('tbody a[href*="android_device_lenovo_poplar/releases"]').count(),1);
@@ -200,9 +294,9 @@ async function run() {
       await page.fill('#query','TB311FU');
       assert.equal(await count(),0);
       await page.fill('#query','');
-      await page.selectOption('#rom','Official');
+      await choose('rom','Official');
       assert.equal(await count(),5);
-      await page.selectOption('#brand','OnePlus');
+      await choose('brand','OnePlus');
       await page.locator('[value="iceland"]').check();
       await page.locator('[value="erhai"]').check();
       await page.click('#compare');
@@ -214,6 +308,8 @@ async function run() {
       await page.selectOption('#year','');
       for(const option of await page.locator('#view option').allTextContents()){
         await page.selectOption('#view',option);
+        assert(await page.locator('section thead th:not(:first-child), section tbody tr:first-child td:not(:first-child)').evaluateAll(cells=>
+          cells.length>0 && cells.every(cell=>getComputedStyle(cell).borderLeftWidth==='1px')));
         assert(!/undefined|NaN|null/.test(await page.locator('section tbody').innerText()));
         assert.equal(await page.locator('a[href*=undefined]').count(),0);
       }
@@ -248,6 +344,14 @@ async function run() {
       assert.match(await page.locator('section td.col-rankingPrice').first().innerText(),/€200/);
       await page.fill('#budget','210');
       assert((await exportCsv())[1].includes('"Personal offer"'));
+      await page.click('#openPresets');
+      await page.fill('#presetName','Private check');
+      await page.click('#savePreset');
+      const saved=await page.evaluate(()=>localStorage.getItem('tablet-filter-presets-v1'));
+      assert(saved.includes('pipa') && !/budget|rankOffers|200|210/.test(saved));
+      page.once('dialog',dialog=>dialog.accept());
+      await page.click('#presetList button:last-child');
+      await page.click('#closePresets');
       await page.click('#share');
       await page.waitForSelector('#feedback input:visible');
       const offerLink=await page.inputValue('#feedback input');
@@ -259,7 +363,7 @@ async function run() {
       assert.equal(await page.inputValue('[data-code=pipa]'),'');
       await page.click('[type=reset]');
       if(!await page.isVisible('#remaining')) await page.click('#more');
-      await page.selectOption('#remaining','36');
+      await page.fill('#remaining','36');
       const eligible=await page.evaluate(()=>{
         const now=new Date();
         return tablets.filter(t=>t.year>=2024 && t.published &&
@@ -267,7 +371,8 @@ async function run() {
       });
       assert.equal(await count(),eligible);
       assert.equal(await page.locator('.left').count(),eligible);
-      await page.selectOption('#security','duration');
+      assert(await page.locator('#security option[value=duration]').evaluate(el=>el.disabled));
+      await page.fill('#query','no matching tablet');
       assert.equal(await count(),0);
       assert(await page.isDisabled('#export'));
       await page.click('[type=reset]');
@@ -275,7 +380,7 @@ async function run() {
       assert(await page.locator('time.reviewed').count()>0);
       assert.match(await page.locator('section tbody').innerText(),/Undated/);
       await page.selectOption('#view','Overview');
-      await page.selectOption('#brand','OnePlus');
+      await choose('brand','OnePlus');
       await page.check('[value=iceland]');
       await page.check('[value=erhai]');
       await page.click('#picker summary');
@@ -289,7 +394,7 @@ async function run() {
       const fresh=await browser.newPage();
       await fresh.goto(share);
       await fresh.waitForSelector('section tbody input');
-      assert.equal(await fresh.inputValue('#brand'),'OnePlus');
+      assert.equal(await fresh.isChecked('#brand input[value="OnePlus"]'),true);
       assert.equal(await fresh.locator('section tbody input:checked').count(),2);
       assert.equal(await fresh.locator('td.col-chip').count(),0);
       assert(await fresh.locator('td.col-ppi').count()>0);
@@ -320,7 +425,7 @@ async function run() {
       assert.equal(await page.inputValue('#profile'),'Custom');
       await page.selectOption('#minEvidence','90');
       assert(await count()>0 && await count()<total);
-      assert(await page.locator('section .col-completeness').evaluateAll(cells=>cells.every(el=>parseFloat(el.innerText)>=90)));
+      assert(await page.locator('section td.col-completeness').evaluateAll(cells=>cells.every(el=>parseFloat(el.innerText)>=90)));
       const rankedCsv=await exportCsv();
       assert(rankedCsv[0].includes('"Score / 100"') && rankedCsv[1].includes('"Custom"'));
       await page.click('#share');
@@ -393,18 +498,18 @@ async function run() {
       await page.selectOption('#year','');
       await page.selectOption('#view','Other operating systems');
       if(!await page.isVisible('#linuxStatus')) await page.click('#more');
-      await page.selectOption('#linuxStatus','Development');
+      await choose('linuxStatus','Development');
       assert(await count()>0);
       assert((await page.locator('section td.col-linux').allInnerTexts()).every(t=>t==='In development'));
-      await page.selectOption('#linuxStatus','No known support');
+      await choose('linuxStatus','No known support');
       assert(await count()>0);
       assert(!(await page.locator('section td.col-checked_alternativeOS').allInnerTexts()).includes('Undated'));
-      await page.selectOption('#linuxStatus','');
+      await choose('linuxStatus','');
       await page.selectOption('#view','ROM compatibility');
-      await page.selectOption('#rom','No known support');
+      await choose('rom','No known support');
       assert(await count()>0);
       assert(!(await page.locator('section td.col-checked_lineageOS').allInnerTexts()).includes('Undated'));
-      await page.selectOption('#rom','');
+      await choose('rom','');
       await page.selectOption('#bootStatus','Documented');
       assert(await count()>0);
       assert((await page.locator('section td.col-bootStatus').allInnerTexts()).every(t=>t.startsWith('Documented')));
@@ -472,9 +577,10 @@ async function run() {
       await page.selectOption('#view','Connectivity');
       assert.match(await page.locator('section td.col-wifi').innerText(),/^7/);
       await page.click('#features summary');
-      await page.check('#requirements input[value=jack]');
-      assert.equal(await count(),0);
+      assert(await page.isDisabled('#requirements input[value=jack]'));
       await page.fill('#query','');
+      if(!await page.isVisible('#requirements')) await page.click('#features summary');
+      await page.check('#requirements input[value=jack]');
       assert(await count()>0);
       assert.deepEqual(errors,[]);
       await page.close();
