@@ -6,7 +6,7 @@ Use this guide for a read-only recommendation. Start with [tablets.json](tablets
 
 - Separate **requirements** that every recommendation must meet from **preferences** that determine the order. Keep explicit limits inclusive unless the user says otherwise.
 - Establish the intended use, country, currency, total budget, and any required configuration or accessories. Ask only for missing details that could change the decision. For an exploratory request, proceed with stated assumptions.
-- Respect the requested scope. The default comparison covers international releases from 2024 onwards. Include older reference devices when relevant. Flag Fire OS or a missing Google Play requirement if app compatibility matters.
+- Respect the requested scope. The default comparison covers international releases from 2023 onwards. Include older reference devices when relevant. Flag Fire OS or a missing Google Play requirement if app compatibility matters.
 - Use only the information needed for public searches. Keep private offers and personal details out of the repository, search queries and shared links.
 
 ## 2. Screen every candidate

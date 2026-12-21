@@ -100,10 +100,10 @@ function initialize(snapshotYear) {
   for (let year=snapshotYear+1;year<=lastYear;year++) {
     $('#security').add(new Option('Into '+year+' or later',year));
   }
-  const recentYears=[...new Set(tablets.map(t=>t.year).filter(y=>y>=2024))].sort((a,b)=>b-a);
+  const recentYears=[...new Set(tablets.map(t=>t.year).filter(y=>y>=2023))].sort((a,b)=>b-a);
   const yearSelect=$('#year');
   const older=yearSelect.querySelector('[value=older]');
-  for(const year of recentYears.filter(y=>y>2024).reverse()){
+  for(const year of recentYears.filter(y=>y>2023).reverse()){
     yearSelect.add(new Option(year+' onwards','from'+year),older);
   }
   const exactYears=document.createElement('optgroup');
@@ -208,7 +208,7 @@ function initialize(snapshotYear) {
   $('#benchClose').onclick=()=>$('#bench').close();
   const overview = [
     ['Tablet','name',deviceLabel],
-    ['LineageOS','rom',t=>!t.url?`<span class="uncertain">${t.rom}</span>`:`<a class="${t.type}" href="${t.url}" target="_blank" rel="noopener">${t.rom.replace('Historical unofficial','Historical')} ↗</a>${t.build?`<small><a target="_blank" rel="noopener" href="https://download.lineageos.org/devices/${t.code}/builds">Build · ${t.build} ↗</a></small>`:''}${t.thread?`<small><a href="${t.thread}" target="_blank" rel="noopener">${t.linkLabel} ↗</a></small>`:''}${t.note?`<small class="note">${t.note}</small>`:''}`],
+    ['LineageOS','rom',t=>(!t.url?`<span class="uncertain">${t.rom}</span>`:`<a class="${t.type}" href="${t.url}" target="_blank" rel="noopener">${t.rom.replace('Historical unofficial','Historical')} ↗</a>${t.build?`<small><a target="_blank" rel="noopener" href="https://download.lineageos.org/devices/${t.code}/builds">Build · ${t.build} ↗</a></small>`:''}`)+`${t.thread?`<small><a href="${t.thread}" target="_blank" rel="noopener">${t.linkLabel} ↗</a></small>`:''}${t.note?`<small class="note">${t.note}</small>`:''}`],
     ['Launch price','euros',t=>t.priceUrl?`<a href="${t.priceUrl}" target="_blank" rel="noopener">${t.price}</a><small>${t.priceMarket}</small>${t.otherPrice?'<small>'+sourceLink(t.otherPriceUrl,t.otherPrice)+' '+t.otherPriceMarket+'</small>':''}`:t.price],
     ['GB6 multi','score',scoreCell],
     ['Pts / €100','value',t=>points(t,t.value)],
@@ -559,7 +559,7 @@ function initialize(snapshotYear) {
       brand:(t,v)=>t.brand===v,
       rom:(t,v)=>v==='evidence'?['Official','Unofficial'].includes(t.type):t.type===v,
       linuxStatus:(t,v)=>v==='native'?t.nativeLinux:t.linuxStatus===v,
-      year:(t,v)=>v==='older'?t.year<2024:v==='recent'?t.year>=2024:v.startsWith('from')?t.year>=Number(v.slice(4)):t.year===Number(v),
+      year:(t,v)=>v==='older'?t.year<2023:v==='recent'?t.year>=2023:v.startsWith('from')?t.year>=Number(v.slice(4)):t.year===Number(v),
       security:matchesSecurity,
       remaining:(t,v)=>remainingMonths(t)>=Number(v),
       size:(t,v)=>v===(t.size<10?'small':t.size<12?'medium':'large'),

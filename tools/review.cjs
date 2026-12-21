@@ -28,7 +28,7 @@ if (require.main===module) {
   const today=values['as-of'] ?? new Date().toISOString().slice(0,10);
   const keys=positionals.length ? [...new Set(positionals)] : Object.keys(reviewDays);
   const {tablets}=validateCatalog(require('../tablets.json'));
-  const scope=tablets.filter(t=>values.legacy || Number(t.launch.match(/20\d\d/)[0])>=2024);
+  const scope=tablets.filter(t=>values.legacy || Number(t.launch.match(/20\d\d/)[0])>=2023);
   const queue=reviewQueue(scope,today,keys,values.days===undefined?undefined:Number(values.days || NaN));
   if (values.list) {
     console.log('Category\tLast checked\tAge (days)\tID\tTablet');

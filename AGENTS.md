@@ -1,6 +1,6 @@
 # Working on the Android tablet comparator
 
-Keep the site static, English-language and usable on GitHub Pages. Cover Android and Fire OS tablets released internationally or for markets such as the US and Europe since 2024. Preserve older reference devices. Exclude China-only releases and local seller listings.
+Keep the site static, English-language and usable on GitHub Pages. Cover Android and Fire OS tablets released internationally or for markets such as the US and Europe since 2023. Preserve older reference devices. Exclude China-only releases and local seller listings.
 
 ## Buying advice
 
