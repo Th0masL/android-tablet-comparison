@@ -9,6 +9,11 @@ function calendarDate(value) {
     && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
 }
 
+function releaseYear(t) {
+  const match=t.launch.match(/20\d\d/);
+  return match?Number(match[0]):null;
+}
+
 function validateCatalog(data) {
   const validDate = calendarDate(data?.updated);
   if (!validDate || !Array.isArray(data.tablets) || !data.tablets.length)
@@ -33,7 +38,7 @@ function validateCatalog(data) {
     check(!names.has(t.name),'or duplicate name');
     ids.add(t.id);
     names.add(t.name);
-    check(/^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Q[1-4]) 20\d\d|20\d\d(?:-(?:0[1-9]|1[012]))?)$/.test(t.launch),'launch');
+    check((t.launch==='Unknown' && t.category==='ODM configuration') || /^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Q[1-4]) 20\d\d|20\d\d(?:-(?:0[1-9]|1[012]))?)$/.test(t.launch),'launch');
     check(Number.isFinite(t.size) && t.size>0,'size');
     for (const key of ['ram','storage']) check(/^\d+(?:\/\d+)*$/.test(t[key]),key);
     for (const [key,value] of Object.entries(t)) {
@@ -85,7 +90,7 @@ function validateCatalog(data) {
       }
     }
     const endYear=t.end.match(/20\d\d/);
-    if(endYear) check(Number(endYear[0])>=Number(t.launch.match(/20\d\d/)[0]),'deadline before launch year');
+    if(endYear && releaseYear(t)) check(Number(endYear[0])>=releaseYear(t),'deadline before launch year');
     if(t.duration && t.euUrl && t.supportUrl===t.euUrl){
       check(t.duration===t.euYears+' years','EU update term mismatch');
     }
@@ -230,4 +235,4 @@ function rankTablet(t,weights,months,version,useOffers=false){
   return {points:coverage+estimated?round(points):null,coverage:round(coverage),estimated:round(estimated),parts};
 }
 
-if (typeof module !== 'undefined') module.exports = {validateCatalog,medianScore,reviewDays,calendarDate,benchmarkEvidence,rankTablet,rankProfiles,rankLabels};
+if (typeof module !== 'undefined') module.exports = {releaseYear,validateCatalog,medianScore,reviewDays,calendarDate,benchmarkEvidence,rankTablet,rankProfiles,rankLabels};

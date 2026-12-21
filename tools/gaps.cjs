@@ -1,5 +1,5 @@
 // Local research planning. Run counts reflect our samples, not market share.
-const {validateCatalog,benchmarkEvidence}=require('../catalog.js');
+const {releaseYear,validateCatalog,benchmarkEvidence}=require('../catalog.js');
 
 function gapQueue(tablets,priority=[],version=6,references=tablets){
   if(![6,7].includes(version)) throw Error('Choose Geekbench 6 or 7');
@@ -42,7 +42,7 @@ if(require.main===module){
     priority:{type:'string',multiple:true},version:{type:'string'},legacy:{type:'boolean'}
   }});
   const {tablets}=validateCatalog(require('../tablets.json'));
-  const scope=tablets.filter(t=>values.legacy || Number(t.launch.match(/20\d\d/)[0])>=2023);
+  const scope=tablets.filter(t=>values.legacy || releaseYear(t)>=2022);
   const queue=gapQueue(scope,values.priority,Number(values.version??6),tablets);
   console.log('Priority\tGap points\tSample runs\tID\tTablet\tResearch topics');
   for(const row of queue) console.log([row.preferred?'Selected':'',row.points,row.runs,row.id,row.name,row.gaps.join(' | ')].join('\t'));

@@ -80,8 +80,8 @@ function initialize(snapshotYear) {
     t.panel=/OLED/i.test(panel)?'oled':/LCD|IPS/i.test(panel)?'lcd':/E Ink/i.test(panel)?'ink':'';
     t.ppi=Math.round(Math.hypot(w,h)/t.size);
     t.launchAndroid=Number(t.android?.match(/^Android (\d+)/)?.[1])||null;
-    t.year=Number(t.launch.match(/20[0-9]{2}/)[0]);
-    t.release=t.year*12+monthNumber(t.launch);
+    t.year=releaseYear(t);
+    t.release=t.year?t.year*12+monthNumber(t.launch):null;
     t.date=t.build || t.releaseDate || null;
     t.brand = t.name.startsWith('Galaxy') ? 'Samsung' : t.name.startsWith('Point Mobile ') ? 'Point Mobile' : t.name.split(' ')[0];
     t.euros = t.price.startsWith('€') ? Number(t.price.slice(1)) : null;
@@ -104,9 +104,11 @@ function initialize(snapshotYear) {
   for (let year=snapshotYear+1;year<=lastYear;year++) {
     $('#security').add(new Option('Into '+year+' or later',year));
   }
-  const recentYears=[...new Set(tablets.map(t=>t.year).filter(y=>y>=2023))].sort((a,b)=>b-a);
+  const recentYears=[...new Set(tablets.map(t=>t.year).filter(y=>y>=2022))].sort((a,b)=>b-a);
   const yearSelect=$('#year');
   const older=yearSelect.querySelector('[value=older]');
+  const defaultRelease=yearSelect.value;
+  if(tablets.some(t=>!t.year)) yearSelect.add(new Option('Undated ODM models','undated'),older.nextElementSibling);
   for(const year of recentYears.filter(y=>y>2023).reverse()){
     yearSelect.add(new Option(year+' onwards','from'+year),older);
   }
@@ -483,7 +485,7 @@ function initialize(snapshotYear) {
     t.extendedComplete=Boolean(t.coreComplete && t.displayKind && t.gpu && t.storageType && t.wifi && t.bluetooth);
     t.searchText=[t.brand,t.name,t.code,t.model,t.playDevice,t.chip,t.project,
       t.linux && t.linux!=='No known support'?'Linux '+linuxLabels[t.linux]:'',t.rom,t.android,t.launch,
-      t.alias,t.euModel,t.region,t.category,t.displayKind,t.storageType,t.wifi,t.gpu,t.hdr].join(' ').toLowerCase();
+      t.alias,t.searchNames,t.euModel,t.region,t.category,t.displayKind,t.storageType,t.wifi,t.gpu,t.hdr].join(' ').toLowerCase();
   }
   for(const [id,key] of [['maker','maker'],['gpuFamily','gpuFamily'],['btMin','bluetooth']]){
     for(const value of [...new Set(tablets.map(t=>t[key]).filter(Boolean))].sort()){
@@ -533,7 +535,7 @@ function initialize(snapshotYear) {
     }
     const reset=()=>{
       clear();
-      if(id==='year') items.find(item=>item.value==='recent').input.checked=true;
+      if(id==='year') items.find(item=>item.value===defaultRelease).input.checked=true;
     };
     widget.querySelector('button').onclick=()=>{clear();render()};
     const done=document.createElement('button');
@@ -544,6 +546,16 @@ function initialize(snapshotYear) {
     multi.set(id,{title,widget,items,exclude,clear,reset,empty,advanced:!!select.closest('#extra')});
     select.parentElement.replaceWith(widget);
     widget.id=id;
+    // Keep menus within the viewport when the responsive grid changes columns.
+    function fitChoices(){
+      if(!widget.open) return;
+      panel.style.transform='';
+      const box=panel.getBoundingClientRect();
+      const shift=Math.max(8-box.left,Math.min(0,document.documentElement.clientWidth-8-box.right));
+      if(shift) panel.style.transform='translateX('+shift+'px)';
+    }
+    widget.addEventListener('toggle',fitChoices);
+    window.addEventListener('resize',fitChoices);
   }
   document.addEventListener('click',event=>{
     for(const {widget} of multi.values()) if(!widget.contains(event.target)) widget.open=false;
@@ -612,7 +624,19 @@ function initialize(snapshotYear) {
     }
     near.replaceChildren();
     near.hidden=true;
-    if(rows.length) return;
+    // Keep date filters strict and offer an explicit way to see older or undated search hits.
+    if($('#query').value.trim() && conditions.some(c=>c.key==='year')){
+      const outside=tablets.filter(t=>conditions.every(c=>c.key==='year'?!c.test(t):c.test(t)));
+      if(outside.length){
+        near.hidden=false;
+        const show=document.createElement('button');
+        show.type='button';
+        show.textContent='Show all years ('+outside.length+' more)';
+        show.onclick=()=>{multi.get('year').clear(); render(); $('#query').focus()};
+        near.append(show,' ',outside.slice(0,3).map(t=>t.name).join(' · '));
+      }
+    }
+    if(rows.length || !near.hidden) return;
     const candidates=tablets.map(t=>({t,miss:conditions.filter(c=>!c.test(t))}))
       .filter(x=>!x.miss.some(c=>['query','year'].includes(c.key)))
       .sort((a,b)=>a.miss.length-b.miss.length || b.t.rating-a.t.rating).slice(0,3);
@@ -635,7 +659,7 @@ function initialize(snapshotYear) {
   }
   function filterRows({ranking,reference,offers,view}){
     const value=Object.fromEntries(filterControls.map(el=>[el.id,el.value]));
-    const terms=value.query.toLowerCase().match(/\S+/g) || [];
+    const terms=value.query.toLowerCase().match(/[^\s(),–—]+/g) || [];
     // A model number like 10 should not match the 10 inside T1101 in a multi-word query.
     const checks=terms.map(term=>{
       if(terms.length>1 && /^\d+$/.test(term)){
@@ -647,6 +671,7 @@ function initialize(snapshotYear) {
     const matches={
       query:t=>checks.every(check=>check(t.searchText)),
       brand:(t,v)=>t.brand===v,
+      market:(t,v)=>v==='cn'?t.region==='China':t.region!=='China' && t.category!=='ODM configuration',
       rom:(t,v)=>v==='evidence'?['Official','Unofficial'].includes(t.type):t.type===v,
       linuxStatus:(t,v)=>v==='native'?t.nativeLinux:
         v==='hosted'?['VM','Container'].includes(t.linux):t.linuxStatus===v,
@@ -656,7 +681,7 @@ function initialize(snapshotYear) {
         if(v==='measured') return Boolean(evidence.get(t.id).sources);
         return Boolean(t[v]) && !['—','Unknown','Unverified'].includes(t[v]);
       },
-      year:(t,v)=>v==='older'?t.year<2023:v==='recent'?t.year>=2023:v.startsWith('from')?t.year>=Number(v.slice(4)):t.year===Number(v),
+      year:(t,v)=>v==='undated'?t.year===null:v==='older'?t.year!==null && t.year<2023:v==='recent'?t.year>=2023:v.startsWith('from')?t.year>=Number(v.slice(4)):t.year===Number(v),
       security:matchesSecurity,
       remaining:(t,v)=>remainingMonths(t)>=Number(v),
       size:(t,v)=>v===(t.size<10?'small':t.size<12?'medium':'large'),
@@ -726,7 +751,7 @@ function initialize(snapshotYear) {
       if(chosen.length) rules.push([key,t=>chosen.some(item=>matches[key](t,item.value))!==Boolean(exclude)]);
       if(key==='year' && !chosen.length) add(label,group.empty,group.reset);
       for(const item of chosen){
-        if(key==='year' && item.value==='recent') continue;
+        if(key==='year' && item.value===defaultRelease) continue;
         add(label,item.label,()=>{
           item.input.checked=false;
           if(chosen.length===1) group.reset();
@@ -859,7 +884,7 @@ function initialize(snapshotYear) {
       for(const item of group.items) if(item.input.checked) params.append(key,item.value);
       if(key==='year'){
         if(!params.has(key)) params.set(key,'');
-        else if(params.get(key)==='recent') params.delete(key);
+        else if(params.get(key)===defaultRelease) params.delete(key);
       }
       if(group.exclude?.checked && params.has(key)) params.set('excludeBrands','1');
     }
@@ -1001,7 +1026,7 @@ function initialize(snapshotYear) {
   }
   function exportRows(rows,personal) {
     const columns=[
-      ['Tablet','name'],['Model','model'],['Released','launch'],['Security deadline','end'],
+      ['Tablet','name'],['Model','model'],['Region','region'],['Category','category'],['Released','launch'],['Security deadline','end'],
       ['Minimum','minimum'],['Support scope','scope'],['Months left',t=>remainingMonths(t)],
       ['Term','duration'],['Policy','supportUrl'],['First claim','primary'],['Other claim','secondary'],
       ['Other source','conflictUrl'],['Additional policy','policyNote'],['Policy link','policyUrl'],['LineageOS','rom'],['ROM source','url'],['Thread','thread'],
@@ -1122,6 +1147,7 @@ function initialize(snapshotYear) {
         try { history.replaceState(history.state,'',fragment) } catch {}
       }
     }
+    $('#marketLabel').textContent=$('#market').value==='international'?'International models':$('#market').selectedOptions[0].textContent;
     $('#count').textContent = `${rows.length} of ${tablets.length} tablets`;
     const estimates=rows.filter(t=>t.scoreType==='Estimate').length;
     $('#coverage').textContent=rows.length?rows.filter(t=>t.published).length+' dated · '+rows.filter(t=>t.duration).length+' term only · '+rows.filter(t=>t.conflictUrl).length+' conflicts'+(estimates?' · '+estimates+' estimated GB'+version:''):'';

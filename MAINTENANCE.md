@@ -6,7 +6,7 @@ Start from the repository root with Node.js 20 or newer and access to public web
 
 A full review can begin with this prompt.
 
-> Read AGENTS.md, README.md and MAINTENANCE.md. Research new international releases, review due entries and report changes and unresolved gaps. Leave Git and publication to me.
+> Read AGENTS.md, README.md and MAINTENANCE.md. Research new international and China-market releases, review due entries and report changes and unresolved gaps. Leave Git and publication to me.
 
 For a narrower pass, try this prompt.
 
@@ -22,7 +22,7 @@ mkdir -p tmp
 node tools/coverage.cjs > tmp/tablet-coverage-before.csv
 ```
 
-The summary counts category checks. A tablet can appear several times. Use `--list` for tab-separated IDs and names. Existing ROM links and conflicting policies come first, followed within each group by undated and oldest checks. The default scope starts in 2023. Add `--legacy` to include older references. Use `--as-of 2027-03-01` for a repeatable UTC date. The age threshold is inclusive.
+The summary counts category checks. A tablet can appear several times. Use `--list` for tab-separated IDs and names. Existing ROM links and conflicting policies come first, followed within each group by undated and oldest checks. The default scope starts in 2022. Add `--legacy` to include older references and undated supplier listings. Review China releases separately from their international counterparts. Use `--as-of 2027-03-01` for a repeatable UTC date. The age threshold is inclusive.
 
 ## Prioritize missing information
 
@@ -58,7 +58,9 @@ Record the UTC day a category was actually reviewed, including when evidence con
 
 ## Research procedure
 
-1. **Find missing releases.** On a full pass, inspect global and regional product catalogs, launch announcements and [GSMArena](https://www.gsmarena.com/). Search since the previous discovery pass with overlap for delayed availability. If that cutoff is unknown, scan from 2023. Confirm shipping or release evidence in an eligible market. Cross-check IDs, aliases, connectivity and generation against existing entries. Record unconfirmed candidates separately.
+1. **Find missing releases.** On a full pass, inspect global and regional product catalogs, launch announcements and [GSMArena](https://www.gsmarena.com/). Search since the previous discovery pass with overlap for delayed availability. If that cutoff is unknown, scan from 2022. Confirm shipping or release evidence in an eligible market. Cross-check IDs, aliases, connectivity and generation against existing entries. Record unconfirmed candidates separately.
+
+   For a reproducible [GSMArena Device Finder](https://www.gsmarena.com/results.php3?mode=tablet&nYearMin=2022&idOS=2) check, search Android tablets one year at a time. If results hit a limit, split that year into overlapping display size ranges until every group fits. Deduplicate by the numeric GSMArena ID. Save the query, announcement year, result URL and matching catalog IDs under `tmp/`. Check actual release dates separately. One result can cover multiple variants, and a reused name can hide a new chipset. Compare model codes, connectivity, display size and chipset before accepting an alias. Include Chinese releases and check Fire OS, ODM and manufacturer listings separately.
 2. **Check security commitments.** Start with the exact SKU and region on the manufacturer's support site. Useful starting points include [Lenovo](https://support.lenovo.com/us/en/solutions/ht501098), [Xiaomi](https://trust.mi.com/misrc/updates/phone?tab=policy), [OnePlus](https://www.oneplus.com/uk/psti) and the [Android Enterprise directory](https://androidenterprisepartners.withgoogle.com/devices/?device_type=Tablet). Compare the wording and effective dates. Separate OS upgrades, firmware, component coverage and security patches. When a completed security search finds no reliable term, leave `end` as `Unknown`, omit `duration` and record `verified.manufacturerSupport`. This displays **No term found**. Keep durations without a known start as durations. EU product sheet terms run from the end of market placement. Preserve minimums, regional differences and both sources for unresolved conflicts. Keep a past published deadline for historical reference.
 3. **Check LineageOS.** Search the [device wiki](https://wiki.lineageos.org/devices/) and [downloads](https://download.lineageos.org/) by codename and supported model. Check maintenance status, build date and install guide separately. For unofficial releases search the model and codename with LineageOS on XDA, maintainer repositories and community forums. Verify a device-specific release and link the relevant discussion when found. A generic system image or device tree alone is insufficient. Preserve historical evidence when current support ends. A missing download alone cannot establish discontinuation.
 4. **Check installation and other systems.** Read current OEM unlock rules and device-specific instructions. Distinguish variants, carrier restrictions, account eligibility and required stock firmware. Confirm other ports against project device pages and record limitations. Never infer unlockability from a ROM's existence.

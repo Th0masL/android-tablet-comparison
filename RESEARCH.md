@@ -6,7 +6,7 @@ Use this checklist for a focused research pass. [Maintenance](MAINTENANCE.md) de
 
 1. Record the date, countries, model families and release years being searched in an ignored file under `tmp/`. Check the working tree and save baseline counts using the [maintenance commands](MAINTENANCE.md#start-a-session).
 2. Use `node tools/review.cjs --list` for overdue checks and `node tools/gaps.cjs` for unresolved evidence. A recent search can still leave a gap. Use both lists.
-3. For discovery, compare manufacturer launch archives and regional product pages with existing names, hardware codes and aliases. Include international Android and Fire OS models from 2023 onward. Verify retail availability outside China. Keep older reference rows and stable IDs.
+3. For discovery, compare manufacturer launch archives and regional product pages with existing names, hardware codes and aliases. Include Android and Fire OS models from 2022 onward, including China-only releases. Verify availability in the stated market and label mainland releases with `region: China`. Retain older reference rows and configurable ODM hardware with their stable IDs. Check Chinese firmware and international firmware separately, even for the same model number. Use the actual release year for year filters and put conflicting edition years in the name or search aliases.
 4. Work by exact SKU. Record Wi-Fi, cellular, regional and hardware revisions separately where evidence differs. A shared chipset, family name or codename alone cannot establish compatibility.
 
 ## Decide what the evidence supports

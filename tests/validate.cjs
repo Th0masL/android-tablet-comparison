@@ -103,7 +103,7 @@ assert.equal(rankTablet({...best,type:'No known support'},equal,72,6).points,93.
 assert.equal(rankTablet({...best,watts:null},equal,72,6).coverage,93.8);
 assert.equal(rankTablet({...best,euros:1200},equal,0,6).points,75);
 assert.equal(rankTablet({...best,score:5500},[1,0,0,0,0,0,0,0],0,7).points,50);
-console.log('Validated',tablets.length,'tablets, updated',data.updated);
+
 
 assert.equal(rankTablet({...best,unlockStatus:'Conditional'},rankProfiles.Longevity,72,6).points,90);
 assert.equal(rankTablet({...best,unlockStatus:'Inconclusive'},rankProfiles.Longevity,72,6).coverage,80);
@@ -115,3 +115,11 @@ for(const patch of [{fieldChecked:{typo:data.updated}},{fieldChecked:{chip:'2099
 assert.throws(()=>validateCatalog({...data,tablets:[checked,{...checked,name:'Sample',id:'sample'}]}),/duplicate runs ID/);
 const eu=tablets.find(t=>t.duration && t.euUrl && t.supportUrl===t.euUrl);
 assert.throws(()=>validateCatalog({...data,tablets:[{...eu,duration:'99 years'}]}),/EU update term/);
+
+const {releaseYear}=require('../catalog.js');
+assert.equal(releaseYear({launch:'2022-10'}),2022);
+assert.equal(releaseYear({launch:'Unknown'}),null);
+assert.throws(()=>validateCatalog({...data,tablets:[{...example,launch:'Unknown'}]}),/launch/);
+const odm=tablets.filter(t=>t.category==='ODM configuration');
+assert(odm.every(t=>t.launch==='Unknown' && t.spec.startsWith('https://')));
+console.log('Validated',tablets.length,'tablets, updated',data.updated);

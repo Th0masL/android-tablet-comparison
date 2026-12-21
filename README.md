@@ -1,6 +1,6 @@
 # Android tablet comparison
 
-A static, English-language catalog of international Android and Fire OS tablets released since 2023. Older devices are included for reference. China-only models are outside the catalog.
+A static, English-language comparison of Android and Fire OS tablets. The default view covers international and China-market releases since 2022. The catalog also includes older reference models and configurable hardware from suppliers.
 
 ## Get a personalized shortlist
 
@@ -35,10 +35,11 @@ Filters are requirements. Ranking weights express preferences among eligible dev
 - **Search** requires every word in any order across the searchable fields, including tablet name, brand, model number and chipset. Partial words match. In multi-word searches a standalone number must match a complete sequence of digits. Capitalization and extra spaces are ignored. `pad xiaomi` and `Xiaomi Pad` give the same results.
 
 - **Data updated** shows the last catalog edit date from `tablets.json`. Use **Review dates** to see when individual claims were checked.
-- **Released** includes exact years and open-ended ranges from 2023 onwards. For example, 2025 onwards includes 2025 and every later release. The choices grow with the catalog.
+- **Released** includes exact years and open-ended ranges from 2022 onwards. For example, 2025 onwards includes 2025 and every later release. The choices grow with the catalog.
 - **Security updates** can show tablets with a published deadline beyond the current month or those whose published date has passed. A minimum guarantee expiring does not prove that support ended. Current-month deadlines, estimates and unresolved conflicts are excluded from both groups.
 - Menus marked with a checklist accept multiple choices. These include Brand, Released, Security updates, LineageOS, Linux, Bootloader, Processor maker, GPU family, Storage type, Screen size and Panel. Choose Samsung and Lenovo to include either brand, or check **Exclude selected** to hide both. Adding OLED and E Ink then keeps tablets from those brands with either panel type. **Features** still requires every checked feature.
-- Choose several exact release years to skip years in between. An open-ended release range replaces individual years and vice versa. **All years** includes older references. Reset restores 2023 onwards. Choosing screen size bands clears custom inch limits and entering a limit clears the bands.
+- Choose several exact release years to skip years in between. An open-ended release range replaces individual years and vice versa. **All years** includes older references and undated configurations. To find a 2022 tablet, choose **2022 onwards** or **2022**. A search outside the selected years offers a shortcut to show all years.
+- **Market** defaults to all markets. Choose **Exclude China and ODM** for the international catalog. China releases may share a model number with another region. Check the firmware and regional support terms before choosing a build. Undated ODM rows represent hardware options from supplier listings. Specifications may vary by order. Reset restores 2023 onwards. Choosing screen size bands clears custom inch limits and entering a limit clears the bands.
 - Option counts apply the other filters and show how many tablets match that choice. Brand counts describe the selected brand even in exclusion mode. Unavailable options are disabled. Remove an active filter with its chip, even when **More filters** is closed.
 - **Presets** saves named filter combinations in this browser. Choose a name to apply it, save under the same name to replace it, or use **Delete**. Applying a preset keeps your table layout and comparison selection. Presets omit personal offers and personal price caps.
 - **More filters** accepts either or both inclusive screen limits in inches, maximum weight in grams and minimum RAM and storage in GB. Filter by chip maker, GPU family, storage type, Wi-Fi generation and Bluetooth version. Android at launch checks the original Android version. Check the exact regional configuration before buying, since the highest RAM and storage may come from different variants.
@@ -112,7 +113,8 @@ Edit only `tablets.json` for routine data updates. Set `updated` to the catalog 
 | --- | --- |
 | `fieldChecked` | Optional per-field review dates keyed by existing data fields. See [Research](RESEARCH.md#record-checks). |
 | `verified` | Optional object of completed category checks in YYYY-MM-DD format. See [review dates](MAINTENANCE.md#review-dates). Missing keys mean the review date is unknown. |
-| `name`, `launch`, `spec` | Retail name, release month or year, HTTPS source. Prefer a manufacturer product page. |
+| `name`, `launch`, `spec` | Model name, release month or year, HTTPS source. Prefer a manufacturer product page. Only an ODM configuration may use `Unknown` as its release date. |
+| `region`, `category`, `searchNames` | Use `China` for mainland releases and `ODM configuration` for configurable supplier listings. Search aliases can include edition years and other common names. |
 | `size`, `resolution`, `hz` | Screen diagonal in inches, landscape pixel dimensions such as `1920 × 1200`, maximum refresh rate. |
 | `chip`, `ram`, `storage` | Chipset name and slash-separated GB options, such as `4/8`. Use physical RAM. |
 | `battery`, `weight`, `watts` | Numeric mAh, grams and maximum wired charging watts. Omit unverified optional measurements. |
@@ -145,6 +147,6 @@ Use plain text and HTTPS links. Check model-specific support promises independen
 ## Check and deploy
 
 - Run `node tests/validate.cjs` with a current Node.js installation. This uses the same validator as the site.
-- Run `mkdir -p tmp && node tools/coverage.cjs > tmp/coverage.csv` to audit missing specifications, conflicting policies and source links for releases since 2023.
+- Run `mkdir -p tmp && node tools/coverage.cjs > tmp/coverage.csv` to audit missing specifications, conflicting policies and source links for releases since 2022.
 - For browser tests, install Playwright with `npm install --prefix tmp playwright` and run `tmp/node_modules/.bin/playwright install chromium`. Start the suite with `NODE_PATH="$PWD/tmp/node_modules" node tests/catalog.cjs`. The tests start a temporary loopback HTTP server. Pass the path to a generated preview as an argument to test the offline version.
 - The [Pages workflow](.github/workflows/deploy.yml) validates data and copies the HTML, styles, scripts and JSON into the site artifact. It runs on a published release or manual dispatch. Every deployment versions the JSON and other assets together.

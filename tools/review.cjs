@@ -1,5 +1,5 @@
 // Local planning only. No network requests or catalog writes.
-const {validateCatalog,reviewDays,calendarDate}=require('../catalog.js');
+const {releaseYear,validateCatalog,reviewDays,calendarDate}=require('../catalog.js');
 
 function reviewQueue(tablets, today, categories=Object.keys(reviewDays), days) {
   if (!calendarDate(today)) throw Error('Expected YYYY-MM-DD for --as-of');
@@ -28,7 +28,7 @@ if (require.main===module) {
   const today=values['as-of'] ?? new Date().toISOString().slice(0,10);
   const keys=positionals.length ? [...new Set(positionals)] : Object.keys(reviewDays);
   const {tablets}=validateCatalog(require('../tablets.json'));
-  const scope=tablets.filter(t=>values.legacy || Number(t.launch.match(/20\d\d/)[0])>=2023);
+  const scope=tablets.filter(t=>values.legacy || releaseYear(t)>=2022);
   const queue=reviewQueue(scope,today,keys,values.days===undefined?undefined:Number(values.days || NaN));
   if (values.list) {
     console.log('Category\tLast checked\tAge (days)\tID\tTablet');

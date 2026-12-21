@@ -52,13 +52,13 @@ async function run() {
       const total = await count();
       console.log(width,total,await page.locator('#count').innerText());
       assert(total>=258);
-      assert.equal(total,await page.evaluate(()=>tablets.filter(t=>t.year>=2023).length));
+      assert.equal(total,await page.evaluate(()=>tablets.filter(t=>t.year>=2022).length));
       assert.equal(await page.locator('section input[value=tangorpro]').count(),1);
       assert.equal(await page.locator('section input[value=nabu]').count(),0);
-      assert(await page.evaluate(()=>tablets.filter(t=>t.year>=2023).every(t=>/^\d+ × \d+$/.test(t.resolution))));
-      assert(await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && t.weight>0).length>=166));
+      assert(await page.evaluate(()=>tablets.filter(t=>t.year>=2022).every(t=>/^\d+ × \d+$/.test(t.resolution))));
+      assert(await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.weight>0).length>=166));
       assert(await page.evaluate(()=>tablets.filter(t=>t.priceUrl).every(t=>t.priceMarket && t.priceUrl.startsWith('https://'))));
-      assert(await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && t.value>0).length>=36));
+      assert(await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.value>0).length>=36));
       assert(await page.locator('td.col-euros a[href*="news.samsung.com"]').count()>=14);
       const samsungPrice=await page.locator('section tr').filter({hasText:'SM-P620'}).locator('.col-euros').innerText();
       assert(samsungPrice.includes('€429') && samsungPrice.includes('£349'));
@@ -98,7 +98,7 @@ async function run() {
         const set=async v=>page.locator('#'+key).evaluate(e=>e.tagName).then(tag=>
           tag==='DETAILS'?choose(key,v):tag==='INPUT'?page.fill('#'+key,v):page.selectOption('#'+key,v));
         await set(value);
-        const expected=await page.evaluate(([key,value])=>tablets.filter(t=>t.year>=2023 && (key==='panel'?/OLED/i.test(t.displayKind):
+        const expected=await page.evaluate(([key,value])=>tablets.filter(t=>t.year>=2022 && (key==='panel'?/OLED/i.test(t.displayKind):
           key==='pixels'?t.resolution.split(' × ').map(Number).sort((a,b)=>b-a).every((n,i)=>n>=[1920,1080][i]):t[key]>=+value)).length,[key,value]);
         assert(expected>0 && expected<total);
         assert.equal(await count(),expected,key);
@@ -113,13 +113,44 @@ async function run() {
       assert.equal(await page.locator('thead th').count(),3);
       await page.click('[type=reset]');
       assert.equal(await page.locator('thead th').count(),15);
-      assert.equal(await page.evaluate(()=>tablets.some(t=>t.region==='China' || /Y700|Xiaoxin|\(China\)/i.test(t.name))),false);
-      assert.equal(await page.evaluate(()=>tablets.some(t=>['OPD2511','OPD2515','OPD2513','TB375FC','TB322FC'].includes(t.model))),false);
+      assert(await page.evaluate(()=>tablets.filter(t=>/Y700|Xiaoxin|^OnePlus Pad( [23])? Pro$/.test(t.name)).every(t=>t.region==='China')));
+      assert(await page.evaluate(()=>tablets.some(t=>t.model==='OPD2512' && t.name==='Oppo Pad 5 Pro')));
+      assert.deepEqual(await page.evaluate(()=>tablets.filter(t=>t.model==='RT7 TITAN 5G')
+        .map(t=>[t.name,t.chip]).sort()),[
+        ['Oukitel RT7 Titan 5G (2023)','MediaTek Dimensity 720'],
+        ['Oukitel RT7 Titan 5G (2025)','MediaTek Dimensity 7050']
+      ]);
+      assert(await page.evaluate(()=>tablets.some(t=>t.model==='OPD2515' && t.region==='China' && t.name==='Oppo Pad Mini')));
+      assert(await page.evaluate(()=>tablets.some(t=>t.model==='OPD2516' && t.name.includes('Matte'))));
+      await page.fill('#query','IT-1201A');
+      assert.equal(await count(),0);
+      await page.click('#near button');
+      assert.equal(await count(),1);
+      assert.match(await page.innerText('section tbody'),/ODM configuration/);
+      await page.fill('#query','');
+      await choose('year','undated');
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.category==='ODM configuration').length));
+      await choose('year','recent');
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2023).length));
+      await choose('year','2022');
+      await page.fill('#query','Fire HD 8');
+      assert.equal(await count(),2);
+      await page.fill('#query','');
+      await choose('year','from2022');
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2022).length));
+      if(!await page.isVisible('#market')) await page.click('#more');
+      await page.selectOption('#market','cn');
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.region==='China').length));
+      assert.equal(await page.textContent('#marketLabel'),'China releases');
+      await page.selectOption('#market','international');
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.region!=='China' && t.category!=='ODM configuration').length));
+      assert.equal(await page.locator('section tbody input[value=iceland-cn]').count(),0);
+      await page.click('[type=reset]');
       await page.selectOption('#view','Connectivity');
       await page.click('#features summary');
       await page.check('#requirements input[value=videoOut]');
       await page.check('#requirements input[value=sd]');
-      const matches=await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && t.sd && t.sd!=='No' && t.videoOut && t.videoOut!=='No').length);
+      const matches=await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.sd && t.sd!=='No' && t.videoOut && t.videoOut!=='No').length);
       assert(matches>=4);
       assert.equal(await count(),matches);
       assert.equal(await page.locator('section td.col-videoOut a').count(),matches);
@@ -153,6 +184,15 @@ async function run() {
         await page.fill('#query',query);
         return page.locator('section tbody input[type=checkbox]').evaluateAll(inputs=>inputs.map(input=>input.value));
       };
+      for(const [query,id] of [
+        ['iPlay 50 Mini Pro — T811M','tab-alldocube-iplay-50-mini-pro'],
+        ['iPlay 60 Mini Pro — T812','tab-alldocube-iplay-60-mini-pro'],
+        ['iPlay 70 Pro — T1108','tab-alldocube-iplay-70-pro'],
+        ['Galaxy Tab S6 Lite (2024)','tab-galaxy-tab-s6-lite-2024-lte'],
+        ['Redmi Pad SE 11″','xun'],
+        ['Lenovo Legion Y700 series','cn-tb322fc'],
+        ['Lenovo Xiaoxin Pad Pro','cn-tb375fc']
+      ]) assert((await searchIds(query)).includes(id),query);
       const xiaomiPads=await searchIds('xiaomi pad');
       assert(xiaomiPads.length>0 && xiaomiPads.length<total);
       assert.deepEqual(await searchIds('pad xiaomi'),xiaomiPads);
@@ -162,7 +202,7 @@ async function run() {
       // Partial terms also match the "ink" in ThinkTab.
       const ink=await searchIds('E Ink');
       assert.deepEqual(ink,await searchIds('ink e'));
-      const panels=await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && t.panel==='ink').map(t=>t.id));
+      const panels=await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.panel==='ink').map(t=>t.id));
       assert(panels.length>=7 && panels.every(id=>ink.includes(id)));
       await page.fill('#query','');
       assert.equal(await page.evaluate(()=>new Set(tablets.map(t=>t.id)).size===tablets.length),true);
@@ -216,7 +256,7 @@ async function run() {
       await page.click('#year summary');
       await page.check('#year input[value="2024"]');
       await page.check('#year input[value="2026"]');
-      assert(!await page.isChecked('#year input[value=recent]'));
+      assert(!await page.isChecked('#year input[value=from2022]'));
       await page.keyboard.press('Escape');
       await page.click('#more');
       await choose('maker','Qualcomm','MediaTek');
@@ -235,7 +275,7 @@ async function run() {
       await page.click('[type=reset]');
       await page.click('#more');
       await choose('size','small','large');
-      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && (t.size<10 || t.size>=12)).length));
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && (t.size<10 || t.size>=12)).length));
       await page.fill('#minSize','11');
       assert.equal(await page.locator('#size input:checked').count(),0);
       await choose('size','medium');
@@ -243,7 +283,7 @@ async function run() {
       await page.click('[type=reset]');
       await choose('brand','Samsung','Lenovo');
       const twoBrands=await count();
-      assert.equal(twoBrands,await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && ['Samsung','Lenovo'].includes(t.brand)).length));
+      assert.equal(twoBrands,await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && ['Samsung','Lenovo'].includes(t.brand)).length));
       await page.click('#brand summary');
       await page.check('#excludeBrands');
       await page.keyboard.press('Escape');
@@ -265,15 +305,15 @@ async function run() {
       await page.click('#closePresets');
       await page.click('[type=reset]');
       await choose('rom','Official','Unofficial');
-      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && ['Official','Unofficial'].includes(t.type)).length));
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && ['Official','Unofficial'].includes(t.type)).length));
       await page.click('[type=reset]');
       await page.click('#more');
       await choose('linuxStatus','Desktop','Boot');
-      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && t.nativeLinux).length));
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.nativeLinux).length));
       await choose('linuxStatus');
       await page.click('#labFilters summary');
       await page.fill('#wildLifeExtreme','1200');
-      const tested=await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && t.wildLifeExtreme>=1200).length);
+      const tested=await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.wildLifeExtreme>=1200).length);
       assert(tested>0 && tested<total);
       assert.equal(await count(),tested);
       await page.fill('#wildLifeExtreme','');
@@ -291,7 +331,7 @@ async function run() {
       for(const [key,v] of Object.entries({ram:7,storage:125,battery:7100,watts:19,minScore:3100,minValue:501})){
         await page.fill('#'+key,String(v));
       }
-      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && t.memory>=7 && t.capacity>=125 &&
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.memory>=7 && t.capacity>=125 &&
         t.battery>=7100 && t.watts>=19 && t.score>=3100 && t.value>=501).length));
       assert(await count()>0);
       await page.selectOption('#benchmark','7');
@@ -299,12 +339,12 @@ async function run() {
       assert.equal(await page.inputValue('#minValue'),'');
       await page.click('[type=reset]');
       let sum=0;
-      for(const year of await page.evaluate(()=>[...new Set(tablets.filter(t=>t.year>=2023).map(t=>String(t.year)))])){
+      for(const year of await page.evaluate(()=>[...new Set(tablets.filter(t=>t.year>=2022).map(t=>String(t.year)))])){
         await choose('year',year);
         sum+=await count();
       }
       assert.equal(total,sum);
-      await choose('year','recent');
+      await choose('year','from2022');
       await choose('security','known');
       console.log('published dates',await count());
       const known=await count();
@@ -324,7 +364,7 @@ async function run() {
       assert.match(await page.locator('section tbody').innerText(),/Amazon Kids Tablet 11/);
       assert.doesNotMatch(await page.locator('section tbody').innerText(),/Conflicting (dates|terms)/);
       await choose('security','duration');
-      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && t.duration).length));
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.duration).length));
       assert(known+await count()>=120);
       assert.match(await page.locator('section tbody').innerText(),/OnePlus Pad 4/);
       await choose('security','unknown');
@@ -334,14 +374,14 @@ async function run() {
       await choose('security','');
       await choose('rom','Unofficial');
       assert((await count())>=7);
-      assert.equal(await page.locator('tbody a[href*="23.2-20260609"]').count(),1);
+      assert.equal(await page.locator('tbody a[href*="23.2-20260609"]').count(),2);
       assert.equal(await page.locator('tbody a[href*="android_device_lenovo_poplar/releases"]').count(),1);
       assert.equal(await page.locator('tbody a[href*="bindroidroms/files/"]').count(),1);
       await page.fill('#query','TB311FU');
       assert.equal(await count(),0);
       await page.fill('#query','');
       await choose('rom','Official');
-      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && t.type==='Official').length));
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.type==='Official').length));
       await choose('brand','OnePlus');
       await page.locator('input[value="iceland"]').check();
       await page.locator('input[value="erhai"]').check();
@@ -423,7 +463,7 @@ async function run() {
       await page.fill('#remaining','36');
       const eligible=await page.evaluate(()=>{
         const now=new Date();
-        return tablets.filter(t=>t.year>=2023 && t.published &&
+        return tablets.filter(t=>t.year>=2022 && t.published &&
           t.support-(/^Q/.test(t.end)?2:0)-(now.getUTCFullYear()*12+now.getUTCMonth()+1)>=36).length;
       });
       assert.equal(await count(),eligible);
@@ -518,7 +558,7 @@ async function run() {
       if(!await page.isVisible('#performance')) await page.click('#more');
       await page.check('#estimates');
       await page.selectOption('#performance','measured');
-      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && (t.runs7||t.reviews7)).length));
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && (t.runs7||t.reviews7)).length));
       await page.fill('#query','OPD2514');
       await page.click('section .gb');
       assert.match(await page.locator('#benchTitle').innerText(),/GB7 multi/);
@@ -570,22 +610,22 @@ async function run() {
       await choose('known','published','measured','weight');
       const requiredCount=await count();
       assert(requiredCount>0 && requiredCount<total);
-      assert.equal(requiredCount,await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && t.published && t.weight && (t.runs||t.reviews)).length));
+      assert.equal(requiredCount,await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.published && t.weight && (t.runs||t.reviews)).length));
       await page.reload();
       await page.waitForSelector('section tbody input');
       assert.equal(await count(),requiredCount);
       assert.equal(await page.locator('#known input:checked').count(),3);
       await choose('known','jack');
-      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && t.jack).length));
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.jack).length));
       await choose('known');
       await page.selectOption('#setup','guided');
-      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && t.guide && t.bootStatus==='Documented' && ['Official','Unofficial'].includes(t.type)).length));
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && t.guide && t.bootStatus==='Documented' && ['Official','Unofficial'].includes(t.type)).length));
       assert.equal(await page.locator('section input[value=tangorpro]').count(),1);
       await page.selectOption('#setup','conditional');
       assert(await count()>0);
       await page.selectOption('#setup','');
       await choose('linuxStatus','hosted');
-      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2023 && ['VM','Container'].includes(t.linux)).length));
+      assert.equal(await count(),await page.evaluate(()=>tablets.filter(t=>t.year>=2022 && ['VM','Container'].includes(t.linux)).length));
       await choose('year','');
       await choose('linuxStatus','Development');
       assert(await count()>0);
